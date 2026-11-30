@@ -1,0 +1,274 @@
+{
+ "gray-base": {
+  "role": "",
+  "source": "base (needed by stock include)"
+ },
+ "background-primary": {
+  "role": "",
+  "source": "surface (needed by stock include)"
+ },
+ "component-active-bg": {
+  "role": "",
+  "source": "page_bg (needed by stock include)"
+ },
+ "body-bg": {
+  "role": "body background",
+  "source": "page_bg (needed by stock include)"
+ },
+ "sp-page-bg": {
+  "role": "page background",
+  "source": "page_bg (needed by stock include)"
+ },
+ "sp-homepage-bg": {
+  "role": "page background (home)",
+  "source": "page_bg"
+ },
+ "body-bg-tertiary": {
+  "role": "",
+  "source": "derived tint (needed by stock include)"
+ },
+ "border-tertiary": {
+  "role": "",
+  "source": "derived neutral (needed by stock include)"
+ },
+ "text-color": {
+  "role": "body text",
+  "source": "text (needed by stock include)"
+ },
+ "text-secondary": {
+  "role": "",
+  "source": "derived neutral (needed by stock include)"
+ },
+ "text-muted": {
+  "role": "muted text",
+  "source": "text_muted (needed by stock include)"
+ },
+ "brand-primary": {
+  "role": "brand primary",
+  "source": "primary (needed by stock include)"
+ },
+ "brand-primary-dark": {
+  "role": "",
+  "source": "derived shade of primary (needed by stock include)"
+ },
+ "brand-primary-darker": {
+  "role": "",
+  "source": "derived shade of primary (needed by stock include)"
+ },
+ "brand-primary-lighter": {
+  "role": "",
+  "source": "derived tint of primary (needed by stock include)"
+ },
+ "brand-warning": {
+  "role": "warning",
+  "source": "warning_text (needed by stock include)"
+ },
+ "brand-danger": {
+  "role": "critical",
+  "source": "critical"
+ },
+ "brand-success": {
+  "role": "success",
+  "source": "secondary"
+ },
+ "link-color": {
+  "role": "link",
+  "source": "primary"
+ },
+ "link-hover-color": {
+  "role": "link hover",
+  "source": "derived shade of primary"
+ },
+ "attachment-icon-color": {
+  "role": "",
+  "source": "primary (needed by stock include)"
+ },
+ "btn-interactive": {
+  "role": "",
+  "source": "primary (needed by stock include)"
+ },
+ "btn-primary-bg": {
+  "role": "primary button bg",
+  "source": "primary (needed by stock include)"
+ },
+ "btn-primary-border": {
+  "role": "primary button border",
+  "source": "primary"
+ },
+ "btn-primary-color": {
+  "role": "primary button text",
+  "source": "surface (needed by stock include)"
+ },
+ "btn-secondary-bg-hover": {
+  "role": "",
+  "source": "text at 8% opacity (needed by stock include)"
+ },
+ "btn-secondary-border-hover": {
+  "role": "",
+  "source": "text_muted (needed by stock include)"
+ },
+ "btn-secondary-color-hover": {
+  "role": "",
+  "source": "reference (needed by stock include)"
+ },
+ "sp-dropdown-menu-options-color": {
+  "role": "",
+  "source": "primary (needed by stock include)"
+ },
+ "now-sp-dropdown-list--background-color--focus": {
+  "role": "",
+  "source": "derived tint of primary (needed by stock include)"
+ },
+ "input-border": {
+  "role": "",
+  "source": "derived neutral (3:1 on white and page) (needed by stock include)"
+ },
+ "input-border-focus": {
+  "role": "input focus ring",
+  "source": "primary (needed by stock include)"
+ },
+ "checkbox-selection-color": {
+  "role": "",
+  "source": "primary (needed by stock include)"
+ },
+ "select2-hover-color": {
+  "role": "",
+  "source": "primary (needed by stock include)"
+ },
+ "panel-focus": {
+  "role": "",
+  "source": "primary (needed by stock include)"
+ },
+ "sp-focus-border-color": {
+  "role": "",
+  "source": "surface (needed by stock include)"
+ },
+ "sp-form-field--background-color": {
+  "role": "",
+  "source": "surface (needed by stock include)"
+ },
+ "sc-field-error-text-color": {
+  "role": "",
+  "source": "surface (needed by stock include)"
+ },
+ "search-list-item-focus": {
+  "role": "",
+  "source": "derived tint (needed by stock include)"
+ },
+ "panel-bg": {
+  "role": "card background",
+  "source": "reference"
+ },
+ "panel-border-color": {
+  "role": "",
+  "source": "derived neutral (needed by stock include)"
+ },
+ "panel-box-shadow": {
+  "role": "",
+  "source": "text at 18% opacity (needed by stock include)"
+ },
+ "panel-primary-text": {
+  "role": "",
+  "source": "surface (needed by stock include)"
+ },
+ "sp-avatar-border-color": {
+  "role": "",
+  "source": "derived neutral (needed by stock include)"
+ },
+ "sp-avatar-text-color": {
+  "role": "",
+  "source": "reference (needed by stock include)"
+ },
+ "nav-tabs-border-color": {
+  "role": "",
+  "source": "derived neutral (needed by stock include)"
+ },
+ "nav-tabs-active-link-hover-border-color": {
+  "role": "",
+  "source": "primary (needed by stock include)"
+ },
+ "nav-tabs-active-link-hover-color": {
+  "role": "",
+  "source": "derived shade of primary (needed by stock include)"
+ },
+ "sp-nav-tab-border-radius": {
+  "role": "",
+  "source": "unchanged from Coral (needed by stock include)"
+ },
+ "sp-nav-tabs-active-tab": {
+  "role": "",
+  "source": "derived shade of primary (needed by stock include)"
+ },
+ "sp-nav-tabs-color": {
+  "role": "",
+  "source": "text (needed by stock include)"
+ },
+ "sp-nav-tabs-focus-box-shadow": {
+  "role": "",
+  "source": "primary (needed by stock include)"
+ },
+ "sp-nav-tabs-hover-bg": {
+  "role": "",
+  "source": "unchanged from Coral (needed by stock include)"
+ },
+ "sp-nav-tabs-hover-color": {
+  "role": "",
+  "source": "derived shade of primary (needed by stock include)"
+ },
+ "sp-now-tabs-color-selected": {
+  "role": "selected tab",
+  "source": "derived shade of primary"
+ },
+ "sp-now-tabs-selected-border-color": {
+  "role": "tab underline",
+  "source": "primary"
+ },
+ "navbar-inverse-bg": {
+  "role": "navbar background",
+  "source": "navbar_bg (needed by stock include)"
+ },
+ "navbar-inverse-link-color": {
+  "role": "navbar link",
+  "source": "surface"
+ },
+ "navbar-inverse-link-hover-color": {
+  "role": "navbar hover text",
+  "source": "surface (needed by stock include)"
+ },
+ "navbar-inverse-link-hover-bg": {
+  "role": "navbar hover bg",
+  "source": "derived tint of navbar_bg (needed by stock include)"
+ },
+ "navbar-inverse-link-hover-border": {
+  "role": "navbar hover border",
+  "source": "accent_on_dark (needed by stock include)"
+ },
+ "navbar-inverse-link-focus-ring": {
+  "role": "navbar focus ring",
+  "source": "accent_on_dark (needed by stock include)"
+ },
+ "navbar-inverse-link-focus-shadow": {
+  "role": "",
+  "source": "accent_on_dark at 50% (needed by stock include)"
+ },
+ "brand-info": {
+  "role": "info colour",
+  "source": "tertiary"
+ },
+ "panel-primary-heading-bg": {
+  "role": "coloured panel header",
+  "source": "secondary"
+ },
+ "panel-default-heading-bg": {
+  "role": "coloured card header",
+  "source": "secondary"
+ },
+ "panel-default-text": {
+  "role": "text on coloured card header",
+  "source": "surface (text on the coloured default panel header)"
+ },
+ "sp-tagline-color": {
+  "role": "hero search title",
+  "source": "text (sp_skeleton layout only; /sp sets this variable too)"
+ }
+}

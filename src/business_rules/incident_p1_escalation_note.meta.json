@@ -1,0 +1,22 @@
+{
+  "table": "sys_script",
+  "natural_key": {
+    "name": "P1 escalation work note",
+    "collection": "incident"
+  },
+  "fields": {
+    "name": "P1 escalation work note",
+    "collection": "incident",
+    "when": "before",
+    "order": 100,
+    "active": true,
+    "action_insert": false,
+    "action_update": true,
+    "action_delete": false,
+    "action_query": false,
+    "abort_action": false,
+    "add_message": false,
+    "filter_condition": "priority=1^EQ",
+    "description": "Adds an audit work note when an incident is escalated to P1. Owned by the SnowVibe repo (src/business_rules/incident_p1_escalation_note.js). Do not edit on the instance - the next push will overwrite it."
+  }
+}

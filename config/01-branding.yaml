@@ -1,0 +1,30 @@
+# Declarative branding baseline. `snow` reads this; the agent never invents values.
+# Apply:  /sn-plan config/01-branding.yaml   then   /sn-apply
+update_set: "ACME-{{date}}-branding"
+
+assets:
+  - file: assets/acme-logo.png
+    db_image_name: acme_logo.png      # property values reference this NAME, not a sys_id
+
+properties:
+  # Logo — glide.product.image.light takes priority for Platform UI and the login page
+  glide.product.image.light: acme_logo.png
+  glide.product.image: acme_logo.png
+
+  # Product / banner text
+  glide.product.name: "ACME Service Portal"
+  glide.product.description: "ACME — IT Service Management"
+
+  # UI16 header palette
+  css.$navpage-header-bg-color: "#0B2545"
+  css.$navpage-header-divider-color: "#134074"
+  css.base.color: "#0B2545"
+
+notes:
+  - "Images attached directly to a sys_properties record are NOT preserved through a clone. Always use db_image."
+  - "The core_company 'UI16 Banner Image' field is also not clone-safe — do not use it."
+  - "Next Experience (UI22) header branding is theme-driven, not property-driven. Verify sys_ux_theme wiring on this release before scripting it."
+
+rollback:
+  # captured automatically into .snow/rollback-*.json by `snow apply`
+  strategy: "back out update set, or restore prior property values from the plan diff"

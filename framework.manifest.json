@@ -1,0 +1,43 @@
+{
+  "name": "snowvibe-framework",
+  "version": "1.4.0",
+  "description": "Which files the framework owns, and what a client repo keeps for itself. Read by tools/sync_framework.py.",
+  "owned": [
+    "bin/snow",
+    "bin/doctor",
+    "tools/**",
+    "SETUP.md",
+    "FRAMEWORK.md",
+    "RUNBOOK-Windows.md",
+    "PORTAL_PLAYBOOK.md",
+    "PLATFORM_OVERVIEW.md",
+    ".gitattributes",
+    ".env.example",
+    "framework.manifest.json"
+  ],
+  "exclude": [
+    "tools/dev/",
+    "__pycache__",
+    ".pyc"
+  ],
+  "merge_lines": [
+    ".gitignore"
+  ],
+  "client_owned": [
+    "CLAUDE.md",
+    ".env",
+    ".snow/allowlist.txt",
+    "config/",
+    "src/",
+    "payloads/",
+    "proposals/",
+    "Open_Stories/",
+    "Completed_Stories/"
+  ],
+  "required_tables": [
+    "sp_portal", "sp_theme", "sp_page", "sp_container", "sp_row", "sp_column", "sp_instance", "sp_instance_link",
+    "sp_instance_vlist", "sp_instance_menu", "sp_rectangle_menu_item", "m2m_sp_theme_css_include", "sc_catalog",
+    "sc_category", "sc_cat_item", "item_option_new", "question_choice", "question_regex", "db_image", "sys_hub_flow",
+    "sys_update_set", "sys_user_preference", "sp_instance_ais", "m2m_sp_portal_search_source"
+  ]
+}

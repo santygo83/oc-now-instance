@@ -1,0 +1,6 @@
+# Keep LF endings on Windows. Without this, git checkout converts the shell
+# scripts to CRLF and bash fails with: $'\r': command not found
+* text=auto eol=lf
+*.sh  text eol=lf
+bin/snow text eol=lf
+*.png binary

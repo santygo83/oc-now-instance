@@ -1,0 +1,34 @@
+# SLA baseline. Declarative source of truth — the instance mirrors this file.
+update_set: "DEMO-{{date}}-sla-p1"
+
+# Verify before applying (encoded queries and choice values differ by instance):
+#   snow query contract_sla "collection=incident" 3        # copy the field shape of an OOB SLA
+#   snow query sys_choice "name=incident^element=state"    # confirm 3 = On Hold, 6 = Resolved, 7 = Closed
+#   snow query cmn_schedule "name=8-5 weekdays" 1          # confirm the schedule exists by this name
+
+slas:
+  - name: "P1 Incident Resolution - 4 hours"
+    collection: incident
+    type: SLA
+    target: resolution
+    active: true
+    duration: "1970-01-01 04:00:00"      # 4 hours. Format: yyyy-MM-dd HH:mm:ss offset from 1970-01-01.
+                                          # 1 day 8 hours would be "1970-01-02 08:00:00".
+    schedule: "8-5 weekdays"              # passed by display value — requires SNOW_INPUT_DISPLAY=1
+    timezone_source: "task.caller_id.time_zone"
+    start_condition: "priority=1^active=true^EQ"
+    pause_condition: "state=3^EQ"          # On Hold
+    stop_condition: "state=6^ORstate=7^EQ" # Resolved or Closed
+    retroactive_start: false
+
+test:
+  # Proof the SLA actually attaches — do this instead of trusting the record exists.
+  steps:
+    - "Create a P1 incident: snow create incident '{\"short_description\":\"SLA smoke test\",\"priority\":1,\"impact\":1,\"urgency\":1}'"
+    - "Read the attached task SLAs: snow query task_sla \"task=<incident_sys_id>\""
+    - "Expect one row whose sla field resolves to 'P1 Incident Resolution - 4 hours'"
+    - "If zero rows: the start_condition did not match. Check priority and active on the incident."
+
+rollback:
+  strategy: "back out the update set, or set active=false on the contract_sla record"
+  note: "Deactivating stops new attachments but leaves existing task_sla rows running."

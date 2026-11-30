@@ -1,0 +1,20 @@
+{
+  "table": "sys_script",
+  "natural_key": {
+    "name": "Stamp resolve code on resolve",
+    "collection": "incident"
+  },
+  "fields": {
+    "name": "Stamp resolve code on resolve",
+    "collection": "incident",
+    "when": "before",
+    "order": 100,
+    "active": true,
+    "action_insert": false,
+    "action_update": true,
+    "action_delete": false,
+    "action_query": false,
+    "filter_condition": "state=6^EQ",
+    "description": "Copies close_code into u_resolve_code when an incident reaches Resolved. Owned by SnowVibe repo — edit the .js, do not edit on the instance."
+  }
+}

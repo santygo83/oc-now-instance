@@ -1,0 +1,10 @@
+.env
+.snow/.token
+.snow/audit.jsonl
+.snow/rollback-*.json
+src/**/*.sys_id
+
+# SnowVibe tools
+.snow/runs/
+__pycache__/
+*.pyc

@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+# doctor — one-command preflight for a SnowVibe workstation.
+# Checks the tools, the repo, .env, the instance connection and the guard rails. Changes nothing, writes nothing,
+# and never prints a secret.
+#   bash bin/doctor            full check, including the instance
+#   bash bin/doctor --offline  skip everything that needs the network
+set -uo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_ROOT"
+OFFLINE=0; [[ "${1:-}" == "--offline" ]] && OFFLINE=1
+FAILS=0; WARNS=0
+ok()   { printf '  [ OK ] %s\n' "$*"; }
+warn() { printf '  [WARN] %s\n' "$*"; WARNS=$((WARNS+1)); }
+fail() { printf '  [FAIL] %s\n' "$*"; FAILS=$((FAILS+1)); }
+hdr()  { printf '\n%s\n' "$*"; }
+
+hdr "1. Tools"
+if (( BASH_VERSINFO[0] >= 4 )); then ok "bash ${BASH_VERSION%%(*}"; else fail "bash 4+ needed, found ${BASH_VERSION}. On Windows use Git Bash (winget install --id Git.Git -e)."; fi
+for t in git curl jq; do
+  if command -v "$t" >/dev/null 2>&1; then ok "$t: $("$t" --version 2>&1 | head -1)"; else fail "$t is missing (Windows: winget install --id Git.Git -e / --id jqlang.jq -e; then reopen the terminal)"; fi
+done
+PY=""; for c in python3 python; do command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3,10) else 1)' 2>/dev/null && PY="$c" && break; done
+if [[ -n "$PY" ]]; then
+  ok "python: $($PY --version 2>&1)"
+  if $PY -c 'import yaml' 2>/dev/null; then ok "PyYAML installed"; else fail "PyYAML missing: $PY -m pip install -r tools/requirements.txt"; fi
+else
+  fail "Python 3.10+ not found (needed by tools/run_story.py). Windows: winget install Python.Python.3.13"
+fi
+if command -v claude >/dev/null 2>&1; then ok "claude CLI: $(claude --version 2>&1 | head -1)"; else warn "claude CLI not on PATH (fine if you use the Claude desktop app)"; fi
+
+hdr "2. Repository"
+if git rev-parse --git-dir >/dev/null 2>&1; then ok "git repository, branch $(git rev-parse --abbrev-ref HEAD 2>/dev/null)"; else fail "not a git repository"; fi
+if [[ -z "$(git remote 2>/dev/null)" ]]; then warn "no git remote configured: nothing is backed up and a second laptop cannot pull. git remote add origin <url>"; else ok "remote: $(git remote | head -1)"; fi
+[[ -n "$(git config user.name 2>/dev/null)" && -n "$(git config user.email 2>/dev/null)" ]] && ok "git user: $(git config user.name)" || warn "git user.name / user.email not set for this repo"
+if grep -q $'\r' bin/snow 2>/dev/null; then fail "bin/snow has CRLF line endings (git autocrlf?). Re-clone, or: sed -i 's/\\r\$//' bin/snow"; else ok "bin/snow has LF line endings"; fi
+[[ -f .gitattributes ]] && ok ".gitattributes present (forces LF)" || warn ".gitattributes missing: shell scripts may break on Windows"
+[[ -n "$(git status --porcelain 2>/dev/null)" ]] && warn "uncommitted changes: $(git status --porcelain | wc -l | tr -d ' ') file(s)" || ok "working tree clean"
+[[ -f CLAUDE.md ]] && ok "CLAUDE.md present (Claude Code reads it automatically)" || fail "CLAUDE.md missing"
+if [[ -f framework.manifest.json && ! -f .snowvibe-version ]]; then
+  ok "this is the framework repo: version $(jq -r .version framework.manifest.json)"
+elif [[ -f .snowvibe-version ]]; then
+  ok "framework version $(jq -r .version .snowvibe-version) (synced $(jq -r .synced .snowvibe-version | cut -c1-10))"
+else
+  warn "no .snowvibe-version: this repo has never been synced with the framework (python tools/sync_framework.py --source <framework repo>)"
+fi
+
+hdr "3. Configuration (.env, never printed)"
+if [[ ! -f .env && -f framework.manifest.json && ! -f .snowvibe-version ]]; then
+  ok "framework repo: no .env needed (it has none on purpose; clients create their own)"
+elif [[ ! -f .env ]]; then
+  fail ".env missing: cp .env.example .env and fill it in (see SETUP.md step 5)"
+else
+  ok ".env exists"
+  git ls-files --error-unmatch .env >/dev/null 2>&1 && fail ".env is TRACKED by git: git rm --cached .env, rotate the credentials" || ok ".env is not tracked by git"
+  set -a; . <(tr -d '\r' < .env); set +a
+  [[ -n "${SN_INSTANCE:-}" && "${SN_INSTANCE}" != "dev12345" ]] && ok "SN_INSTANCE set ($SN_INSTANCE)" || fail "SN_INSTANCE is empty or still the example value"
+  [[ -n "${SN_AGENT_USER:-}" ]] && ok "SN_AGENT_USER set" || fail "SN_AGENT_USER is empty"
+  if [[ -n "${SN_CLIENT_ID:-}" && -n "${SN_CLIENT_SECRET:-}" ]]; then ok "OAuth client credentials present"
+  elif [[ -n "${SN_USER:-}" && -n "${SN_PASS:-}" ]]; then warn "only basic auth is set (works on a personal developer instance only; MFA-enforced instances need OAuth)"
+  else fail "no credentials: set SN_CLIENT_ID and SN_CLIENT_SECRET"; fi
+  [[ -n "${SN_PROD_PATTERN:-}" ]] && ok "SN_PROD_PATTERN set" || warn "SN_PROD_PATTERN not set (the default prod|prd|production applies)"
+  if [[ -n "${SN_INSTANCE:-}" && "${SN_INSTANCE}" =~ ${SN_PROD_PATTERN:-prod|prd|production} ]]; then warn "this instance name looks like production: writes are blocked by bin/snow"; fi
+fi
+if [[ -f .snow/allowlist.txt ]]; then ok "allowlist: $(grep -c . .snow/allowlist.txt) tables"; else fail ".snow/allowlist.txt missing: bin/snow refuses all writes"; fi
+
+hdr "4. Instance (read only)"
+if (( OFFLINE )); then
+  warn "skipped (--offline)"
+elif [[ -z "${SN_INSTANCE:-}" ]]; then
+  warn "skipped: SN_INSTANCE not set"
+else
+  code="$(curl -sS -o /dev/null -m 15 -w '%{http_code}' "https://${SN_INSTANCE}.service-now.com/" 2>/dev/null || echo 000)"
+  if [[ "$code" == "000" ]]; then fail "cannot reach https://${SN_INSTANCE}.service-now.com (network or DNS; a personal instance may be hibernating)"
+  else ok "instance reachable (HTTP $code)"; fi
+  if [[ "$code" != "000" ]]; then
+    out="$(bash bin/snow auth test 2>&1)"; rc=$?
+    if (( rc != 0 )); then fail "bin/snow auth test failed: $(echo "$out" | tail -1)"
+    else
+      who="$(sed -n 's/^auth as  : //p' <<<"$out")"
+      [[ -n "$who" && "$who" != "unknown" ]] && ok "authenticated as $who" || fail "authenticated but the agent user was not found ($who). Check SN_AGENT_USER."
+      grep -q 'is prod  : no' <<<"$out" && ok "not a production instance" || warn "instance looks like production"
+      us="$(sed -n 's/^updateset: //p' <<<"$out")"
+      if [[ -z "$us" || "$us" == "none pinned" ]]; then ok "no update set pinned (create one before any write)"
+      elif [[ "$us" == "Default" ]]; then warn "the pinned update set is 'Default': create a story update set before any write"
+      else ok "pinned update set: $us"; fi
+    fi
+  fi
+fi
+
+hdr "5. Guard rails for Claude Code"
+if [[ -f .claude/settings.json ]]; then
+  grep -q 'Bash(curl' .claude/settings.json && ok ".claude/settings.json blocks direct curl" || warn ".claude/settings.json does not block direct curl (hard rule 1)"
+  grep -q 'Read(./.env)' .claude/settings.json && ok ".claude/settings.json blocks reading .env" || warn ".claude/settings.json does not block reading .env"
+else
+  warn ".claude/settings.json missing: see SETUP.md step 6 for the recommended deny rules"
+fi
+if [[ -n "$PY" ]]; then
+  if $PY -m unittest discover -s tools/tests >/dev/null 2>&1; then ok "tools self-test passes (offline)"; else fail "tools self-test fails: $PY -m unittest discover -s tools/tests -v"; fi
+fi
+
+hdr "Result"
+if (( FAILS )); then printf '  %d failure(s), %d warning(s). Fix the failures above, then run bin/doctor again.\n' "$FAILS" "$WARNS"; exit 1
+else printf '  Ready. %d warning(s).\n' "$WARNS"; fi

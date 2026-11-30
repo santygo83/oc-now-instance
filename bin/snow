@@ -1,0 +1,416 @@
+#!/usr/bin/env bash
+# snow — SnowVibe CLI. The only channel an AI agent uses to reach ServiceNow.
+# Dependencies: bash 4+, curl, jq
+# Config: .env in repo root (see .env.example)
+set -euo pipefail
+
+# ---------------------------------------------------------------- bootstrap --
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SNOW_DIR="$REPO_ROOT/.snow"
+AUDIT="$SNOW_DIR/audit.jsonl"
+ALLOWLIST="$SNOW_DIR/allowlist.txt"
+mkdir -p "$SNOW_DIR"
+# Tolerate Windows CRLF in .env — a stray \r makes SN_INSTANCE="dev123456\r"
+# and every URL silently breaks.
+if [[ -f "$REPO_ROOT/.env" ]]; then set -a; . <(tr -d '\r' < "$REPO_ROOT/.env"); set +a; fi
+
+case "${1:-help}" in help|-h|--help) ;; *) : "${SN_INSTANCE:?SN_INSTANCE not set — copy .env.example to .env}";; esac
+: "${SN_INSTANCE:=<unset>}"
+: "${SN_PROD_PATTERN:=prod|prd|production}"
+BASE="https://${SN_INSTANCE}.service-now.com"
+TOKEN_CACHE="$SNOW_DIR/.token"
+
+die()  { echo "snow: $*" >&2; exit 1; }
+info() { echo "  $*" >&2; }
+
+need() { command -v "$1" >/dev/null || die "missing dependency: $1"; }
+need curl; need jq
+
+# ------------------------------------------------------------------- guards --
+assert_not_prod() {
+  if [[ "$SN_INSTANCE" =~ $SN_PROD_PATTERN ]]; then
+    [[ "${SNOW_ALLOW_PROD:-0}" == "1" ]] || \
+      die "REFUSED: '$SN_INSTANCE' looks like production. A human must export SNOW_ALLOW_PROD=1. Agents must never do this."
+    info "WARNING: writing to a production-looking instance with SNOW_ALLOW_PROD=1"
+  fi
+}
+
+assert_allowed() {
+  local table="$1"
+  [[ -f "$ALLOWLIST" ]] || die "no allowlist at $ALLOWLIST — refusing all writes"
+  grep -qxF "$table" "$ALLOWLIST" || \
+    die "REFUSED: table '$table' is not in $ALLOWLIST. Add it deliberately, or escalate to a human."
+}
+
+assert_updateset() {
+  local cur; cur="$(us_current_sysid || true)"
+  [[ -n "$cur" && "$cur" != "null" ]] || \
+    die "REFUSED: no update set pinned. Run: snow us create \"<PROJ>-$(date +%Y%m%d)-<slug>\""
+}
+
+# --------------------------------------------------------------------- auth --
+get_token() {
+  if [[ -f "$TOKEN_CACHE" ]]; then
+    local exp; exp="$(jq -r '.expires_at // 0' "$TOKEN_CACHE")"
+    if (( $(date +%s) < exp - 60 )); then jq -r .access_token "$TOKEN_CACHE"; return; fi
+  fi
+  [[ -n "${SN_CLIENT_ID:-}" && -n "${SN_CLIENT_SECRET:-}" ]] || return 1
+  # --data-urlencode, not -d: a raw -d sends '+' etc. literally, and
+  # application/x-www-form-urlencoded decodes literal '+' as a space —
+  # silently corrupting any client_secret containing '+', '&', '=' or similar.
+  local resp; resp="$(curl -sS -X POST "$BASE/oauth_token.do" \
+      --data-urlencode grant_type=client_credentials \
+      --data-urlencode "client_id=$SN_CLIENT_ID" \
+      --data-urlencode "client_secret=$SN_CLIENT_SECRET")"
+  echo "$resp" | jq -e .access_token >/dev/null 2>&1 || die "OAuth failed: $resp"
+  jq --argjson now "$(date +%s)" \
+     '{access_token:.access_token, expires_at:($now + (.expires_in|tonumber))}' \
+     <<<"$resp" > "$TOKEN_CACHE"
+  chmod 600 "$TOKEN_CACHE"
+  jq -r .access_token "$TOKEN_CACHE"
+}
+
+# api METHOD PATH [DATA] [EXTRA_CURL_ARGS...]
+api() {
+  local method="$1" path="$2" data="${3:-}"; shift 3 || shift 2
+  local -a auth
+  if tok="$(get_token 2>/dev/null)" && [[ -n "$tok" ]]; then
+    auth=(-H "Authorization: Bearer $tok")
+  elif [[ -n "${SN_USER:-}" && -n "${SN_PASS:-}" ]]; then
+    auth=(-u "$SN_USER:$SN_PASS")
+  else
+    die "no credentials: set SN_CLIENT_ID/SN_CLIENT_SECRET (preferred) or SN_USER/SN_PASS"
+  fi
+  local -a args=(-sS -X "$method" "${auth[@]}" -H "Accept: application/json")
+  [[ -n "$data" ]] && args+=(-H "Content-Type: application/json" --data-binary @-)
+  args+=("$@")
+  local out code
+  out="$(printf '%s' "$data" | curl "${args[@]}" -w $'\n%{http_code}' "$BASE$path")"
+  code="${out##*$'\n'}"; out="${out%$'\n'*}"
+  if [[ "$code" =~ ^[45] ]]; then
+    echo "$out" >&2; die "HTTP $code on $method $path"
+  fi
+  echo "$out"
+}
+
+audit() {  # audit SUBCMD TABLE SYS_ID SUMMARY
+  local tokfp="-"
+  [[ -f "$TOKEN_CACHE" ]] && tokfp="$(jq -r .access_token "$TOKEN_CACHE" | sha256sum | cut -c1-6)"
+  jq -nc --arg ts "$(date -u +%FT%TZ)" --arg inst "$SN_INSTANCE" --arg cmd "$1" \
+        --arg table "$2" --arg sys_id "$3" --arg summary "$4" \
+        --arg us "$(us_current_sysid 2>/dev/null || echo -)" --arg tok "$tokfp" \
+    '{ts:$ts,instance:$inst,cmd:$cmd,table:$table,sys_id:$sys_id,update_set:$us,summary:$summary,token_fp:$tok}' \
+    >> "$AUDIT"
+}
+
+# --------------------------------------------------------------- primitives --
+tbl_get()   { api GET "/api/now/table/$1/$2?sysparm_display_value=false&sysparm_exclude_reference_link=true" | jq .result; }
+tbl_query() { api GET "/api/now/table/$1?sysparm_query=$(jq -rn --arg q "$2" '$q|@uri')&sysparm_limit=${3:-100}&sysparm_exclude_reference_link=true" | jq .result; }
+# SNOW_INPUT_DISPLAY=1 lets payloads pass reference fields by display value
+# (e.g. "schedule": "8-5 weekdays") instead of a hard-coded sys_id.
+_idv() { [[ "${SNOW_INPUT_DISPLAY:-0}" == "1" ]] && echo "?sysparm_input_display_value=true" || echo ""; }
+tbl_create(){ assert_not_prod; assert_allowed "$1"; assert_updateset; api POST "/api/now/table/$1$(_idv)" "$2" | jq .result; }
+tbl_update(){ assert_not_prod; assert_allowed "$1"; assert_updateset; api PATCH "/api/now/table/$1/$2$(_idv)" "$3" | jq .result; }
+
+current_user_sysid() { api GET "/api/now/table/sys_user?sysparm_query=user_name=${SN_AGENT_USER:-$(whoami)}&sysparm_limit=1" | jq -r '.result[0].sys_id // empty'; }
+
+_ME_SYSID=""
+me_sysid() {
+  # resolve the sys_user the token authenticates as (cached per process)
+  [[ -n "$_ME_SYSID" ]] && { echo "$_ME_SYSID"; return; }
+  _ME_SYSID="$(api GET "/api/now/table/sys_user?sysparm_query=user_name=${SN_AGENT_USER:?set SN_AGENT_USER to the integration user_name}&sysparm_limit=1" \
+    | jq -r '.result[0].sys_id // empty')"
+  [[ -n "$_ME_SYSID" ]] || die "could not resolve SN_AGENT_USER='$SN_AGENT_USER' on $SN_INSTANCE"
+  echo "$_ME_SYSID"
+}
+
+# ------------------------------------------------------------- update sets --
+us_pref_name() { [[ -n "${SN_APP_SCOPE_SYSID:-}" ]] && echo "sys_update_set.$SN_APP_SCOPE_SYSID" || echo "sys_update_set"; }
+
+_US_CUR=""
+us_current_sysid() {
+  [[ -n "$_US_CUR" ]] && { echo "$_US_CUR"; return; }
+  local uid; uid="$(me_sysid)"; [[ -n "$uid" ]] || return 1
+  _US_CUR="$(api GET "/api/now/table/sys_user_preference?sysparm_query=user=$uid^name=$(us_pref_name)&sysparm_limit=1" \
+    | jq -r '.result[0].value // empty')"
+  echo "$_US_CUR"
+}
+
+cmd_us() {
+  case "${1:-}" in
+    create)
+      assert_not_prod
+      local name="${2:?usage: snow us create \"<name>\" [desc]}" desc="${3:-Created by SnowVibe agent}"
+      local rec; rec="$(api POST "/api/now/table/sys_update_set" \
+        "$(jq -nc --arg n "$name" --arg d "$desc" '{name:$n,description:$d,state:"in progress"}')" | jq .result)"
+      local sid; sid="$(jq -r .sys_id <<<"$rec")"
+      cmd_us pin "$sid" >/dev/null
+      audit "us.create" sys_update_set "$sid" "$name"
+      echo "$name  $sid  (pinned)"
+      ;;
+    pin)
+      local sid="${2:?usage: snow us pin <sys_id>}" uid pref existing
+      uid="$(me_sysid)"; pref="$(us_pref_name)"
+      existing="$(api GET "/api/now/table/sys_user_preference?sysparm_query=user=$uid^name=$pref&sysparm_limit=1" | jq -r '.result[0].sys_id // empty')"
+      if [[ -n "$existing" ]]; then
+        api PATCH "/api/now/table/sys_user_preference/$existing" "$(jq -nc --arg v "$sid" '{value:$v}')" >/dev/null
+      else
+        api POST "/api/now/table/sys_user_preference" \
+          "$(jq -nc --arg u "$uid" --arg n "$pref" --arg v "$sid" '{user:$u,name:$n,value:$v,type:"string"}')" >/dev/null
+      fi
+      # never assume the write took — read it back
+      _US_CUR=""   # bust the cache before verifying
+      [[ "$(us_current_sysid)" == "$sid" ]] || die "pin verification failed for $sid"
+      echo "pinned $sid"
+      ;;
+    current)
+      local sid; sid="$(us_current_sysid || true)"
+      [[ -n "$sid" ]] || { echo "none pinned"; return 1; }
+      tbl_get sys_update_set "$sid" | jq '{name,sys_id,state,description}'
+      ;;
+    list)     tbl_query sys_update_set "state=in progress^ORDERBYDESCsys_created_on" 20 | jq '.[]|{name,sys_id,state}';;
+    contents) tbl_query sys_update_xml "update_set=${2:?sys_id required}" 500 | jq '.[]|{type,target_name,action}';;
+    complete)
+      tbl_update sys_update_set "${2:?sys_id required}" '{"state":"complete"}' | jq '{name,state}'
+      audit "us.complete" sys_update_set "$2" "marked complete";;
+    export)
+      # JSON snapshot of the set + its payload rows, for the repo and for diffing.
+      # A true platform XML unload is done via the Export to XML UI action or an
+      # Update Source (sys_update_set_source) on the target instance — see FRAMEWORK.md §11.
+      jq -n --argjson set "$(tbl_get sys_update_set "${2:?sys_id required}")" \
+            --argjson rows "$(tbl_query sys_update_xml "update_set=$2" 1000)" \
+            '{update_set:$set, payload:($rows|map({type,target_name,action,name}))}'
+      ;;
+    *) die "usage: snow us {create|pin|current|list|contents|complete|export}";;
+  esac
+}
+
+# ------------------------------------------------------------------- plan ---
+# Prints a field-level diff between the live record and the proposed payload.
+cmd_plan() {
+  local table="${1:?table}" sys_id="${2:?sys_id}" payload; payload="$(read_payload "${3:?json or @file}")"
+  local live; live="$(tbl_get "$table" "$sys_id")"
+  echo "PLAN  $table/$sys_id on $SN_INSTANCE"
+  local changed=0
+  while IFS= read -r k; do
+    local old new; old="$(jq -r --arg k "$k" '.[$k] // "<absent>"' <<<"$live")"
+    new="$(jq -r --arg k "$k" '.[$k]|tostring' <<<"$payload")"
+    if [[ "$old" != "$new" ]]; then
+      printf '  ~ %-28s %s  ->  %s\n' "$k" "$(trunc "$old")" "$(trunc "$new")"; changed=1
+    else
+      printf '    %-28s (unchanged)\n' "$k"
+    fi
+  done < <(jq -r 'keys[]' <<<"$payload")
+  (( changed )) || echo "  no changes"
+  return 0
+}
+trunc() { local s="$1"; (( ${#s} > 40 )) && echo "${s:0:37}..." || echo "$s"; }
+read_payload() { [[ "$1" == @* ]] && cat "${1:1}" || echo "$1"; }
+
+cmd_apply() {
+  local table="$1" sys_id="$2" payload; payload="$(read_payload "$3")"
+  local before; before="$(tbl_get "$table" "$sys_id")"
+  cmd_plan "$table" "$sys_id" "$payload"
+  tbl_update "$table" "$sys_id" "$payload" >/dev/null
+  local keys; keys="$(jq -r 'keys|join(",")' <<<"$payload")"
+  echo "$before" > "$SNOW_DIR/rollback-$table-$sys_id-$(date +%s).json"
+  audit "apply" "$table" "$sys_id" "fields: $keys"
+  echo "APPLIED  $table/$sys_id  ($keys)"
+}
+
+# -------------------------------------------------------------- properties --
+cmd_prop() {
+  case "${1:-}" in
+    get)
+      tbl_query sys_properties "name=${2:?property name}" 1 | jq -r '.[0] // empty | "\(.name) = \(.value)"'
+      ;;
+    set)
+      local name="${2:?name}" value="${3:?value}" type="${4:-string}"
+      local existing; existing="$(tbl_query sys_properties "name=$name" 1 | jq -r '.[0].sys_id // empty')"
+      if [[ -n "$existing" ]]; then
+        local old; old="$(tbl_query sys_properties "name=$name" 1 | jq -r '.[0].value')"
+        [[ "$old" == "$value" ]] && { echo "unchanged  $name = $value"; return 0; }
+        echo "  ~ $name: '$old' -> '$value'"
+        tbl_update sys_properties "$existing" "$(jq -nc --arg v "$value" '{value:$v}')" >/dev/null
+        audit "prop.set" sys_properties "$existing" "$name: $old -> $value"
+      else
+        echo "  + $name = '$value'  [NEW]"
+        local sid; sid="$(tbl_create sys_properties \
+          "$(jq -nc --arg n "$name" --arg v "$value" --arg t "$type" '{name:$n,value:$v,type:$t}')" | jq -r .sys_id)"
+        audit "prop.create" sys_properties "$sid" "$name = $value"
+      fi
+      echo "OK  $name"
+      ;;
+    *) die "usage: snow prop {get|set} <name> [value] [type]";;
+  esac
+}
+
+# ------------------------------------------------------------------ images --
+cmd_image() {
+  case "${1:-}" in
+    upload)
+      assert_not_prod; assert_updateset
+      local file="${2:?path to image}" name="${3:-$(basename "$2")}"
+      [[ -f "$file" ]] || die "no such file: $file"
+      # 1. create the db_image shell record, 2. attach the binary to it
+      local sid; sid="$(tbl_create db_image "$(jq -nc --arg n "$name" '{name:$n}')" | jq -r .sys_id)"
+      # Git Bash on Windows has no `file` command — map from the extension instead.
+      local ct; case "${name,,}" in
+        *.png) ct=image/png;; *.jpg|*.jpeg) ct=image/jpeg;;
+        *.gif) ct=image/gif;; *.svg) ct=image/svg+xml;;
+        *.ico) ct=image/x-icon;; *) ct=application/octet-stream;;
+      esac
+      api POST "/api/now/attachment/file?table_name=db_image&table_sys_id=$sid&file_name=$name" "" \
+        -H "Content-Type: $ct" --data-binary "@$file" >/dev/null
+      audit "image.upload" db_image "$sid" "$name ($(wc -c < "$file" | tr -d ' ') bytes)"
+      echo "$name  $sid"
+      ;;
+    list) tbl_query db_image "nameLIKE${2:-}" 50 | jq -r '.[]|"\(.name)\t\(.sys_id)"';;
+    *) die "usage: snow image {upload <file> [name]|list [filter]}";;
+  esac
+}
+
+cmd_branding() {
+  case "${1:-}" in
+    logo)
+      local file="${2:?path to logo png}" name; name="$(basename "$file")"
+      cmd_image upload "$file" "$name" >/dev/null
+      # value must be the IMAGE NAME, never an attachment sys_id; db_image survives clones
+      cmd_prop set glide.product.image.light "$name"
+      cmd_prop set glide.product.image "$name"
+      echo "Logo set to $name. Note: Next Experience header branding is theme-driven — verify separately."
+      ;;
+    show)
+      for p in glide.product.image.light glide.product.image glide.product.name \
+               glide.product.description css.\$navpage-header-bg-color; do
+        cmd_prop get "$p" || echo "$p = <not set>"
+      done
+      ;;
+    *) die "usage: snow branding {logo <file.png>|show}";;
+  esac
+}
+
+# -------------------------------------------------------------------- push --
+# push <kind> <path/to/file.js>  — file-first deploy with natural-key idempotency
+cmd_push() {
+  local kind="${1:?kind: br|si|cs|sr}" js="${2:?path to .js}"
+  local meta="${js%.js}.meta.json"
+  [[ -f "$js"   ]] || die "no such script: $js"
+  [[ -f "$meta" ]] || die "missing sidecar: $meta"
+  local table; table="$(jq -r .table "$meta")"
+  local script_field; case "$kind" in
+    br|si|cs) script_field="script";;
+    sr)       script_field="operation_script";;
+    *) die "unknown kind: $kind";;
+  esac
+  local payload; payload="$(jq -c --arg s "$(cat "$js")" --arg f "$script_field" '.fields + {($f):$s}' "$meta")"
+  # natural-key lookup, so a retry updates instead of creating a duplicate
+  local q; q="$(jq -r '.natural_key | to_entries | map("\(.key)=\(.value)") | join("^")' "$meta")"
+  local existing; existing="$(tbl_query "$table" "$q" 1 | jq -r '.[0].sys_id // empty')"
+  local sid
+  if [[ -n "$existing" ]]; then
+    cmd_plan "$table" "$existing" "$payload"
+    tbl_update "$table" "$existing" "$payload" >/dev/null; sid="$existing"
+    echo "UPDATED  $table/$sid  <- $js"
+  else
+    sid="$(tbl_create "$table" "$payload" | jq -r .sys_id)"
+    echo "CREATED  $table/$sid  <- $js"
+  fi
+  audit "push.$kind" "$table" "$sid" "$(basename "$js")"
+  echo "$sid" > "${js%.js}.sys_id"
+  # verification is part of done — subshell so a missing sn_cicd plugin warns, not aborts
+  ( cmd_scan point "$table" "$sid" ) || info "instance scan could not be started (is the sn_cicd plugin active?)"
+}
+
+cmd_pull() {
+  local table="${1:?table}" sys_id="${2:?sys_id}" dest="${3:-.}"
+  local rec; rec="$(tbl_get "$table" "$sys_id")"
+  local name; name="$(jq -r '.name' <<<"$rec" | tr ' /' '__' | tr -cd '[:alnum:]_-')"
+  mkdir -p "$dest"
+  jq -r '.script // .operation_script // ""' <<<"$rec" > "$dest/$name.js"
+  jq --arg t "$table" '{table:$t, natural_key:{name:.name}, fields:(del(.script,.operation_script,.sys_id,.sys_created_on,.sys_created_by,.sys_updated_on,.sys_updated_by,.sys_mod_count))}' \
+    <<<"$rec" > "$dest/$name.meta.json"
+  echo "pulled -> $dest/$name.js + .meta.json"
+}
+
+# ------------------------------------------------------------------ verify --
+cmd_scan() {
+  case "${1:-}" in
+    point) api POST "/api/sn_cicd/instance_scan/point_scan?target_table=${2:?table}&target_sys_id=${3:?sys_id}" "" | jq '.result|{status,links}';;
+    full)  api POST "/api/sn_cicd/instance_scan/full_scan" "" | jq '.result|{status,links}';;
+    *) die "usage: snow scan {point <table> <sys_id>|full}";;
+  esac
+}
+cmd_atf()      { api POST "/api/sn_cicd/testsuite/run?test_suite_sys_id=${1:?suite sys_id}" "" | jq .result; }
+cmd_progress() { api GET  "/api/sn_cicd/progress/${1:?progress id}" | jq '.result|{status,percent_complete,status_message}'; }
+
+# ------------------------------------------------------------------- batch --
+cmd_batch() {
+  local f="${1:?@file.json with rest_requests}"; f="${f#@}"
+  assert_not_prod; assert_updateset
+  local resp; resp="$(api POST "/api/now/v1/batch" "$(cat "$f")")"
+  if [[ "${SNOW_BATCH_RAW:-0}" == "1" ]]; then
+    jq '.serviced_requests|map({id,status_code,body:((.body // "")|@base64d|try fromjson catch .)})' <<<"$resp"
+  else
+    jq '.serviced_requests|map({id,status_code})' <<<"$resp"
+  fi
+}
+
+# ------------------------------------------------------------------- misc ---
+cmd_auth_test() {
+  local u; u="$(api GET "/api/now/table/sys_user?sysparm_query=user_name=${SN_AGENT_USER:-admin}&sysparm_limit=1" | jq -r '.result[0].user_name // "unknown"')"
+  echo "instance : $SN_INSTANCE"
+  echo "auth as  : $u"
+  echo "is prod  : $([[ "$SN_INSTANCE" =~ $SN_PROD_PATTERN ]] && echo 'YES — writes blocked' || echo no)"
+  echo "updateset: $(cmd_us current 2>/dev/null | jq -r .name 2>/dev/null || echo 'none pinned')"
+  echo "allowlist: $([[ -f "$ALLOWLIST" ]] && wc -l < "$ALLOWLIST" || echo 0) tables"
+}
+cmd_audit() { tail -n "${1:-20}" "$AUDIT" 2>/dev/null | jq -r '"\(.ts)  \(.cmd)\t\(.table)\t\(.summary)"' || echo "no audit entries"; }
+
+usage() { sed -n '2,4p' "$0"; cat <<'EOF'
+
+  snow auth test | whoami | audit [n]
+  snow us create "<name>" | pin <id> | current | list | contents <id> | complete <id> | export <id>
+  snow get <table> <sys_id>            snow query <table> "<enc_query>" [limit]
+  snow create <table> <json|@file>     snow update <table> <sys_id> <json|@file>
+  snow plan <table> <sys_id> <json>    snow apply <table> <sys_id> <json>
+  snow prop get|set <name> [value]     snow image upload <file> [name] | list
+  snow branding logo <file> | show
+  snow push br|si|cs|sr <file.js>      snow pull <table> <sys_id> <dir>
+  snow scan point <table> <id> | full  snow atf <suite_id>   snow progress <id>
+  snow batch @requests.json
+EOF
+}
+
+# -------------------------------------------------------------------- main --
+case "${1:-help}" in
+  auth)     shift; [[ "${1:-}" == "test" ]] && cmd_auth_test || cmd_auth_test;;
+  whoami)   cmd_auth_test;;
+  us)       shift; cmd_us "$@";;
+  get)      shift; tbl_get "$@";;
+  query)    shift; tbl_query "$@";;
+  create)
+    shift; t="$1"; res="$(tbl_create "$t" "$(read_payload "$2")")"
+    audit "create" "$t" "$(jq -r .sys_id <<<"$res")" "generic create"
+    echo "$res"
+    ;;
+  update)
+    shift; t="$1"; res="$(tbl_update "$t" "$2" "$(read_payload "$3")")"
+    audit "update" "$t" "$2" "generic update"
+    echo "$res"
+    ;;
+  plan)     shift; cmd_plan "$@";;
+  apply)    shift; cmd_apply "$@";;
+  prop)     shift; cmd_prop "$@";;
+  image)    shift; cmd_image "$@";;
+  branding) shift; cmd_branding "$@";;
+  push)     shift; cmd_push "$@";;
+  pull)     shift; cmd_pull "$@";;
+  scan)     shift; cmd_scan "$@";;
+  atf)      shift; cmd_atf "$@";;
+  progress) shift; cmd_progress "$@";;
+  batch)    shift; cmd_batch "$@";;
+  audit)    shift; cmd_audit "${1:-20}";;
+  help|-h|--help) usage;;
+  *) usage; die "unknown command: $1";;
+esac

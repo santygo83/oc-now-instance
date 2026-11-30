@@ -1,0 +1,16 @@
+{
+  "name": "P1 Incident Resolution - 4 hours",
+  "collection": "incident",
+  "type": "SLA",
+  "target": "resolution",
+  "active": true,
+  "duration": "1970-01-01 04:00:00",
+  "schedule": "8-5 weekdays",
+  "timezone_source": "task.caller_id.time_zone",
+  "start_condition": "priority=1^active=true^EQ",
+  "pause_condition": "state=3^EQ",
+  "stop_condition": "state=6^ORstate=7^EQ",
+  "reset_condition": "",
+  "retroactive_start": false,
+  "description": "P1 incidents must be resolved within 4 business hours. Owned by the SnowVibe repo - config/06-sla.yaml. Do not edit on the instance."
+}
