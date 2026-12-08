@@ -1,0 +1,33 @@
+# EPIC 20 STORY 001 — Application shell. Source of truth; the instance mirrors this file.
+# Fluent delivery: no update set. App version + Git tag (AGENTS.md EPIC 20 delivery lane).
+version: "0.1.0"
+git_tag: "hcnis-0.1.0"
+
+application:
+  name: "Health Device NIS2"
+  scope: "x_2325281_hcnis"
+  scope_id: "26d8366028674aaaafdaa630dc999fe1"
+  source: "fluent/hcnis/"
+  sdk: "4.14.4"
+
+roles:
+  - x_2325281_hcnis.user
+  - x_2325281_hcnis.manager
+  - x_2325281_hcnis.admin          # contains user and manager
+
+properties:
+  x_2325281_hcnis.kritis.device_types: "Ventilator,Infusion pump,Patient monitor"
+  x_2325281_hcnis.reporting.early_warning_hours: 24
+  x_2325281_hcnis.reporting.notification_hours: 72
+  x_2325281_hcnis.check.review_months: 12
+  x_2325281_hcnis.notify.security_group: "HCNIS Security"
+
+menu: "Health Device NIS2"
+
+wrapper: "tools/dev/EPIC_20_STORY001_fluent.sh"   # check | build | install --approved | info
+
+acl_proposals: proposals/EPIC_20_STORY001_acls.md   # propose-only, not built or installed
+
+rollback:
+  strategy: "A person deletes the application 'Health Device NIS2' on the instance (only the app-shell records live in it)."
+  note: "Fluent rollback is roll-forward: to undo a later story, remove its definition and install a new version."
