@@ -1,0 +1,37 @@
+# EPIC 20 STORY 002 — Compliance data model and control catalogue. Source of truth; the instance mirrors this file.
+# Fluent delivery: no update set. App version + Git tag (AGENTS.md EPIC 20 delivery lane).
+version: "0.2.0"
+git_tag: "hcnis-0.2.0"
+
+source: "fluent/hcnis/src/fluent/EPIC_20_STORY002_compliance.now.ts"
+
+tables:                                    # the app's only custom tables, 5 fields each
+  x_2325281_hcnis_control:                 # display: name
+    name:          { type: string,  maxLength: 100,  mandatory: true }
+    nis2_reference:{ type: string,  maxLength: 40,   mandatory: true }
+    domain:        { type: choice,  choices: [access, incident, supply_chain, continuity] }
+    description:   { type: string,  maxLength: 1000 }
+    active:        { type: boolean, default: true }
+  x_2325281_hcnis_check:                   # display: control
+    control:       { type: reference, reference: x_2325281_hcnis_control, mandatory: true }
+    device:        { type: reference, reference: cmdb_ci, mandatory: true, filter: "category=Medical device" }
+    result:        { type: choice,  choices: [not_checked, compliant, partly, non_compliant], default: not_checked }
+    next_review:   { type: date }
+    notes:         { type: string,  maxLength: 1000 }
+
+layouts: "default form + list for both tables"
+menu_modules:
+  - { title: Controls,          link_type: LIST, table: x_2325281_hcnis_control, order: 100 }
+  - { title: Compliance checks, link_type: LIST, table: x_2325281_hcnis_check,   order: 200 }
+
+catalogue:                                 # 4 demo rows (installMethod demo); legal references unverified
+  - { name: "Access to the device is controlled",          nis2_reference: "Art. 21(2)(i)", domain: access }
+  - { name: "Device incidents are handled and reported",   nis2_reference: "Art. 21(2)(b)", domain: incident }
+  - { name: "Supplier security is agreed in the contract", nis2_reference: "Art. 21(2)(d)", domain: supply_chain }
+  - { name: "A fallback exists if the device fails",       nis2_reference: "Art. 21(2)(c)", domain: continuity }
+
+acl_proposals: proposals/EPIC_20_STORY002_acls.md   # propose-only, not built or installed
+
+rollback:
+  strategy: "Roll forward: remove EPIC_20_STORY002_compliance.now.ts and install a new version. This deletes both tables and their rows (only the 4 demo controls today)."
+  note: "Installing the 0.1.0 source does not remove what 0.2.0 added (pilot finding)."
