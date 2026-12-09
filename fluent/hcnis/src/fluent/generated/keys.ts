@@ -29,6 +29,38 @@ declare global {
                         table: 'x_2325281_hcnis_control'
                         id: '522c5c4bb8364359a3797e164f83b64d'
                     }
+                    'device-icu-infusion-pump-01': {
+                        table: 'cmdb_ci_hardware'
+                        id: 'e7c3bf77f5fa4f1a9f4cd0f830742a57'
+                    }
+                    'device-icu-ventilator-01': {
+                        table: 'cmdb_ci_hardware'
+                        id: '7583ace0fcdf4aeba9d94495d9c0e040'
+                    }
+                    'device-lab-analyzer-01': {
+                        table: 'cmdb_ci_hardware'
+                        id: '4076144dd7684cd4a14e22a99281b549'
+                    }
+                    'device-radiology-ultrasound-01': {
+                        table: 'cmdb_ci_hardware'
+                        id: '3aa8232716004c14b78eea85b87c0561'
+                    }
+                    'hcnis-critical-devices-step': {
+                        table: 'sys_atf_step'
+                        id: '455bf810d0c54dbf8f82611e11a3c29e'
+                    }
+                    'hcnis-critical-devices-test': {
+                        table: 'sys_atf_test'
+                        id: 'fbb6ebbd6be34f5a9c77cadd2aef20ba'
+                    }
+                    'hcnis-device-service': {
+                        table: 'sys_script_include'
+                        id: 'bdbdc242db9143e284a73c357bb717b5'
+                    }
+                    'hcnis-test-suite': {
+                        table: 'sys_atf_test_suite'
+                        id: '056af6ebecf9483f80dc0a7fe7ca236e'
+                    }
                     'health-device-nis2-menu': {
                         table: 'sys_app_application'
                         id: 'a0c050a3aec640b5a98aa390bd812a14'
@@ -44,6 +76,10 @@ declare global {
                     'module-controls': {
                         table: 'sys_app_module'
                         id: 'd10792dab97e436ab589ab7e76baf3ed'
+                    }
+                    'module-medical-devices': {
+                        table: 'sys_app_module'
+                        id: 'd825a4a67c494b83840ea82e03fe0c0a'
                     }
                     'notify-security-group': {
                         table: 'sys_properties'
@@ -61,8 +97,20 @@ declare global {
                         table: 'sys_properties'
                         id: 'aea52731841e43ff8208c79ccef69d88'
                     }
+                    src_server_HcnisDeviceService_server_js: {
+                        table: 'sys_module'
+                        id: 'bcfb1cb1d5334809aba3a3ce865a3766'
+                    }
                 }
                 composite: [
+                    {
+                        table: 'sys_variable_value'
+                        id: '06b07ff39a6f4303b36c13b03aa6e37e'
+                        key: {
+                            document_key: '455bf810d0c54dbf8f82611e11a3c29e'
+                            variable: '42f2564b73031300440211d8faf6a777'
+                        }
+                    },
                     {
                         table: 'sys_ui_element'
                         id: '0946fb65aedf492bad71acc0795dfe4d'
@@ -560,6 +608,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_element_mapping'
+                        id: '868980fc98a94ebd99051712155eaa5d'
+                        key: {
+                            id: '455bf810d0c54dbf8f82611e11a3c29e'
+                            table: 'var__m_atf_input_variable_41de4a935332120028bc29cac2dc349a'
+                            field: 'script'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '8d64bdc113ed491dbf64c331b438e0e4'
                         key: {
@@ -598,6 +655,14 @@ declare global {
                                 }
                             }
                             sys_domain: 'global'
+                        }
+                    },
+                    {
+                        table: 'sys_atf_test_suite_test'
+                        id: '9c89afc55f6b40499c64a63c4657bf4b'
+                        key: {
+                            test_suite: '056af6ebecf9483f80dc0a7fe7ca236e'
+                            test: 'fbb6ebbd6be34f5a9c77cadd2aef20ba'
                         }
                     },
                     {
@@ -784,6 +849,14 @@ declare global {
                             value: 'not_checked'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: 'bbe3de5eeb194f7a90ff352e25c2d06e'
+                        key: {
+                            document_key: '455bf810d0c54dbf8f82611e11a3c29e'
+                            variable: '989d9e235324220002c6435723dc3484'
                         }
                     },
                     {

@@ -1,0 +1,34 @@
+# EPIC 20 STORY 003 — Medical devices in the CMDB. Source of truth; the instance mirrors this file.
+# Fluent delivery: no update set. App version + Git tag (AGENTS.md EPIC 20 delivery lane).
+version: "0.3.0"
+git_tag: "hcnis-0.3.0"
+
+source:
+  - fluent/hcnis/src/fluent/EPIC_20_STORY003_devices.now.ts
+  - fluent/hcnis/src/server/HcnisDeviceService.server.js
+
+class: cmdb_ci_hardware
+marking: { category: "Medical device", subcategory: "<machine type>" }
+standard_fields_used: [name, serial_number, model_number, manufacturer, department, location, owned_by, install_status, operational_status]
+
+module: "Medical devices (cmdb_ci_hardware filtered to category = Medical device)"
+kritis_rule: "a device is KRITIS-critical when its subcategory is in property x_2325281_hcnis.kritis.device_types"
+
+script_include:
+  name: HcnisDeviceService
+  methods: [isMedical, isCritical]
+  rule: "subcategory listed in x_2325281_hcnis.kritis.device_types (case-insensitive); no GlideRecord queries"
+
+atf:
+  suite: "Health Device NIS2"
+  test: "HCNIS: critical medical devices (server-side script step)"
+
+demo_devices:                             # hypothetical; installed, operational; manufacturer/department/location/owned_by empty
+  - { name: "ICU Ventilator 01",         subcategory: Ventilator,    serial: HC-VEN-0001, critical: true }
+  - { name: "ICU Infusion Pump 01",      subcategory: "Infusion pump", serial: HC-INF-0001, critical: true }
+  - { name: "Radiology Ultrasound 01",   subcategory: Ultrasound,    serial: HC-US-0001,  critical: false }
+  - { name: "Lab Analyzer 01",           subcategory: "Lab analyzer", serial: HC-LAB-0001, critical: false }
+
+rollback:
+  strategy: "Roll forward: remove EPIC_20_STORY003_devices.now.ts and src/server/HcnisDeviceService.server.js, install a new version; then confirm the 4 CIs are gone and delete any left."
+  note: "Demo CIs are written straight into the CMDB, bypassing identification/reconciliation: demo data only, never real devices. A demo-data install RESETS changed demo records; use install --approved --no-demo unless a story adds/resets demo rows."
