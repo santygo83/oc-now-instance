@@ -1,0 +1,1 @@
+new HcnisComplianceService().generateChecksForDevice(current);

@@ -56,6 +56,7 @@ export const x_2325281_hcnis_check = Table({
             mandatory: true,
             useReferenceQualifier: 'simple',
             referenceQual: 'category=Medical device',
+            cascadeRule: 'cascade',
         }),
         result: ChoiceColumn({
             label: 'Result',
@@ -159,7 +160,7 @@ Record({
     },
 })
 
-Record({
+export const controlAccessControlled = Record({
     $id: Now.ID['control-access-controlled'],
     $meta: { installMethod: 'demo' },
     table: 'x_2325281_hcnis_control',
@@ -171,7 +172,7 @@ Record({
     },
 })
 
-Record({
+export const controlIncidentsHandled = Record({
     $id: Now.ID['control-incidents-handled'],
     $meta: { installMethod: 'demo' },
     table: 'x_2325281_hcnis_control',
@@ -183,7 +184,7 @@ Record({
     },
 })
 
-Record({
+export const controlSupplierSecurity = Record({
     $id: Now.ID['control-supplier-security'],
     $meta: { installMethod: 'demo' },
     table: 'x_2325281_hcnis_control',
@@ -195,7 +196,7 @@ Record({
     },
 })
 
-Record({
+export const controlFallbackExists = Record({
     $id: Now.ID['control-fallback-exists'],
     $meta: { installMethod: 'demo' },
     table: 'x_2325281_hcnis_control',

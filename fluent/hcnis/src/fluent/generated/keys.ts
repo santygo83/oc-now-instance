@@ -13,6 +13,18 @@ declare global {
                         table: 'sys_module'
                         id: '3f54235deff349f1bb9f3d70a0615f53'
                     }
+                    'br-create-checks-for-control': {
+                        table: 'sys_script'
+                        id: '667f738ec62a4a7195a5559b316aab28'
+                    }
+                    'br-create-checks-for-device': {
+                        table: 'sys_script'
+                        id: '1b34834185b04133beffdc32b4376f6e'
+                    }
+                    'br-date-next-review': {
+                        table: 'sys_script'
+                        id: '7542a7fda60142f8b6c7c27a6ef0cd9e'
+                    }
                     'br-prioritise-critical-device': {
                         table: 'sys_script'
                         id: '2650eb173f10417599373320546a896e'
@@ -29,13 +41,77 @@ declare global {
                         table: 'sc_category'
                         id: '7c171c2d78fd426291966e89e5e4ecd7'
                     }
+                    'check-lab-access': {
+                        table: 'x_2325281_hcnis_check'
+                        id: 'aa4af729b95a4e1e83f87bb0fad1f283'
+                    }
+                    'check-lab-fallback': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '20d31c354b4e41e18453599a960bc9a1'
+                    }
+                    'check-lab-incidents': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '903e3cfb11fb44a6b2b2d62dca5fae6b'
+                    }
+                    'check-lab-supplier': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '490c9ac784d14fc6ae96b32ac0670f30'
+                    }
                     'check-machine-order': {
                         table: 'sys_hub_action_instance_v2'
                         id: '4590a22bb8294b3eb332f5430210fe3f'
                     }
+                    'check-pump-access': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '0f01edc2669b413088c19bfae3d7b09b'
+                    }
+                    'check-pump-fallback': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '76aeb0334a684e9797b7124a73836976'
+                    }
+                    'check-pump-incidents': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '33e54b97193a4d23855c47f9a25dea3a'
+                    }
+                    'check-pump-supplier': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '04721e2d26de4a74bccbb764c4411ae9'
+                    }
                     'check-review-months': {
                         table: 'sys_properties'
                         id: 'c9eebd4cce424c4c9683d6b7c7d248c9'
+                    }
+                    'check-us-access': {
+                        table: 'x_2325281_hcnis_check'
+                        id: 'efef11bdc8264b15a2c6856f7376936d'
+                    }
+                    'check-us-fallback': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '2ba87d45519f43f39aac12942844ce61'
+                    }
+                    'check-us-incidents': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '4b9edf004964456ea30ffd5fef86929e'
+                    }
+                    'check-us-supplier': {
+                        table: 'x_2325281_hcnis_check'
+                        id: 'b818bcbc7bd34dcba4c6526431783e4a'
+                    }
+                    'check-vent-access': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '98000b856fa749cba30d363650c3255e'
+                    }
+                    'check-vent-fallback': {
+                        table: 'x_2325281_hcnis_check'
+                        id: 'cf0efa0d09c84131892b4d6694a98232'
+                    }
+                    'check-vent-incidents': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '2b6646d04a944dec8e15f67ceaeff9d5'
+                    }
+                    'check-vent-supplier': {
+                        table: 'x_2325281_hcnis_check'
+                        id: '2cef92b4bcf6480689ec93ff18adf796'
                     }
                     'close-complete': {
                         table: 'sys_hub_action_instance_v2'
@@ -97,6 +173,10 @@ declare global {
                         table: 'sys_hub_flow_logic_instance_v2'
                         id: 'eb702677fc0446d589c75dcbc3628aa5'
                     }
+                    'group-hcnis-compliance': {
+                        table: 'sys_user_group'
+                        id: '7f37dd521d694af0b2b70d512b687333'
+                    }
                     'group-hcnis-medical-technology': {
                         table: 'sys_user_group'
                         id: '21ee910aae8b45ec9f2d684e5d3a9d71'
@@ -112,6 +192,10 @@ declare global {
                     'hcnis-check-order-step': {
                         table: 'sys_hub_step_instance'
                         id: '62d53867bb2646949c87a5d4d887ef2f'
+                    }
+                    'hcnis-compliance-service': {
+                        table: 'sys_script_include'
+                        id: '0e583875c39a449c9f1173f645795170'
                     }
                     'hcnis-critical-devices-step': {
                         table: 'sys_atf_step'
@@ -161,6 +245,10 @@ declare global {
                         table: 'sys_hub_flow_logic_instance_v2'
                         id: 'a7a1e656aba045cb8529e296e57c232e'
                     }
+                    'job-reset-overdue-checks': {
+                        table: 'sysauto_script'
+                        id: 'bcb2d9d5fbe941f18af7de4b83e7a9cc'
+                    }
                     'kritis-device-types': {
                         table: 'sys_properties'
                         id: '6ffb7b1ca5564f56a4625bd4cf7c0c3a'
@@ -188,6 +276,14 @@ declare global {
                     'notification-critical-device-incident': {
                         table: 'sysevent_email_action'
                         id: '4b17c616e34747c0b76276c5758110f4'
+                    }
+                    'notification-overdue-checks': {
+                        table: 'sysevent_email_action'
+                        id: '782b8c401ca74217a250ad4214ae93e2'
+                    }
+                    'notify-compliance-group': {
+                        table: 'sys_properties'
+                        id: '1ff52feb9ba34c128f48b68ac2dd7158'
                     }
                     'notify-security-group': {
                         table: 'sys_properties'
@@ -236,6 +332,26 @@ declare global {
                     'reporting-notification-hours': {
                         table: 'sys_properties'
                         id: 'aea52731841e43ff8208c79ccef69d88'
+                    }
+                    src_server_compliance_date_next_review_server_js: {
+                        table: 'sys_module'
+                        id: 'bfca1acd2c30421a9960108868cfbd3c'
+                    }
+                    src_server_compliance_generate_for_control_server_js: {
+                        table: 'sys_module'
+                        id: '82f455f3ab704dc48fee235885422031'
+                    }
+                    src_server_compliance_generate_for_device_server_js: {
+                        table: 'sys_module'
+                        id: '4cdfca53943c405d8a73ae32c9ab5991'
+                    }
+                    src_server_compliance_reset_overdue_server_js: {
+                        table: 'sys_module'
+                        id: 'bc8397ce17f04c2aaf168ff15c118778'
+                    }
+                    src_server_HcnisComplianceService_server_js: {
+                        table: 'sys_module'
+                        id: 'ec9fd930f0024e3d86b271f61aac98f5'
                     }
                     src_server_HcnisDeviceService_server_js: {
                         table: 'sys_module'

@@ -1,0 +1,29 @@
+# EPIC 20 STORY 007 — Compliance check process. Source of truth; the instance mirrors this file.
+# Fluent delivery: no update set. App version + Git tag (AGENTS.md EPIC 20 delivery lane).
+version: "0.7.0"
+git_tag: "hcnis-0.7.0"
+
+source:
+  - fluent/hcnis/src/fluent/EPIC_20_STORY007_compliance_process.now.ts
+  - fluent/hcnis/src/fluent/EPIC_20_STORY007_compliance_demo.now.ts
+  - fluent/hcnis/src/server/HcnisComplianceService.server.js
+  - fluent/hcnis/src/server/compliance/
+
+business_rules:
+  - "Create compliance checks for a medical device (after insert cmdb_ci_hardware, filter category=Medical device)"
+  - "Create compliance checks for an active control (after insert/update control, filter active=true)"
+  - "Date the next review of a compliance check (before update check, result leaves not_checked)"
+
+scheduled_job: "HCNIS: reset overdue compliance checks (daily 02:00 UTC)"
+script_include: HcnisComplianceService      # getScore() for STORIES 008 and 009
+property: x_2325281_hcnis.notify.compliance_group
+event: x_2325281_hcnis.checks_overdue
+notification: "HCNIS overdue compliance checks"
+group: "HCNIS Compliance (hcnis-compliance@example.com, demo data, no members)"
+field_change: "x_2325281_hcnis_check.device: cascadeRule cascade (deleting a device deletes its checks)"
+
+demo_checks: "16 (4 devices x 4 controls): 9 compliant, 3 partly, 2 non-compliant, 2 not checked (score 56%)"
+
+rollback:
+  strategy: "Roll forward: remove EPIC_20_STORY007_compliance_process.now.ts and EPIC_20_STORY007_compliance_demo.now.ts, the new property and cascadeRule, install a new version."
+  note: "Demo checks and the demo group may stay and would be removed by hand. tag hcnis-0.6.0 holds the previous source."

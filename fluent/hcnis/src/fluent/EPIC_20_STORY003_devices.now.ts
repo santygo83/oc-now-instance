@@ -30,7 +30,7 @@ Record({
     },
 })
 
-Record({
+export const deviceVentilator = Record({
     $id: Now.ID['device-icu-ventilator-01'],
     $meta: { installMethod: 'demo' },
     table: 'cmdb_ci_hardware',
@@ -45,7 +45,7 @@ Record({
     },
 })
 
-Record({
+export const deviceInfusionPump = Record({
     $id: Now.ID['device-icu-infusion-pump-01'],
     $meta: { installMethod: 'demo' },
     table: 'cmdb_ci_hardware',
@@ -60,7 +60,7 @@ Record({
     },
 })
 
-Record({
+export const deviceUltrasound = Record({
     $id: Now.ID['device-radiology-ultrasound-01'],
     $meta: { installMethod: 'demo' },
     table: 'cmdb_ci_hardware',
@@ -75,7 +75,7 @@ Record({
     },
 })
 
-Record({
+export const deviceLabAnalyzer = Record({
     $id: Now.ID['device-lab-analyzer-01'],
     $meta: { installMethod: 'demo' },
     table: 'cmdb_ci_hardware',
