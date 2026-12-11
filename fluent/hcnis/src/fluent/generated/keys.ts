@@ -13,6 +13,14 @@ declare global {
                         table: 'sys_module'
                         id: '3f54235deff349f1bb9f3d70a0615f53'
                     }
+                    'br-prioritise-critical-device': {
+                        table: 'sys_script'
+                        id: '2650eb173f10417599373320546a896e'
+                    }
+                    'br-track-device-status': {
+                        table: 'sys_script'
+                        id: 'e0e6c6c75f914058ad5c73e3410c8dcd'
+                    }
                     'catalog-health-machines': {
                         table: 'sc_catalog'
                         id: 'b5f03fcbebb34b9c9de7c6b765e79456'
@@ -93,6 +101,10 @@ declare global {
                         table: 'sys_user_group'
                         id: '21ee910aae8b45ec9f2d684e5d3a9d71'
                     }
+                    'group-hcnis-security': {
+                        table: 'sys_user_group'
+                        id: 'f4d85dfa45d84a6e8acfc5719dd2a379'
+                    }
                     'hcnis-check-machine-order': {
                         table: 'sys_hub_action_type_definition'
                         id: '99d338824b00481291302303b408fba9'
@@ -112,6 +124,10 @@ declare global {
                     'hcnis-device-service': {
                         table: 'sys_script_include'
                         id: 'bdbdc242db9143e284a73c357bb717b5'
+                    }
+                    'hcnis-incident-service': {
+                        table: 'sys_script_include'
+                        id: '54dee282f03f47d98047326433f682ff'
                     }
                     'hcnis-machine-order-flow': {
                         table: 'sys_hub_flow'
@@ -169,6 +185,10 @@ declare global {
                         table: 'sys_app_module'
                         id: 'd825a4a67c494b83840ea82e03fe0c0a'
                     }
+                    'notification-critical-device-incident': {
+                        table: 'sysevent_email_action'
+                        id: '4b17c616e34747c0b76276c5758110f4'
+                    }
                     'notify-security-group': {
                         table: 'sys_properties'
                         id: 'beb6050a1d224a1ead93844b345420a7'
@@ -205,6 +225,10 @@ declare global {
                         table: 'sys_hub_action_instance_v2'
                         id: '287e8a37b6424ba090a81087c47d92e2'
                     }
+                    'report-failed-medical-device': {
+                        table: 'sc_cat_item_producer'
+                        id: '21d5729ea4d54f628953d0b3508bbbd3'
+                    }
                     'reporting-early-warning-hours': {
                         table: 'sys_properties'
                         id: '98bc4e8be5534e358d5e02205cb3277e'
@@ -217,9 +241,25 @@ declare global {
                         table: 'sys_module'
                         id: 'bcfb1cb1d5334809aba3a3ce865a3766'
                     }
+                    src_server_HcnisIncidentService_server_js: {
+                        table: 'sys_module'
+                        id: 'e8256579e41f48fe8d1fccb3e5884560'
+                    }
                     src_server_HcnisOrderService_server_js: {
                         table: 'sys_module'
                         id: 'fc6887424b61496794817ce56ad3b1ae'
+                    }
+                    src_server_incidents_handle_after_server_js: {
+                        table: 'sys_module'
+                        id: '62f41a08af16408ab1de45c556f48b3c'
+                    }
+                    src_server_incidents_prioritize_server_js: {
+                        table: 'sys_module'
+                        id: 'c4b21d74b8484ea0bab5f6faa3598433'
+                    }
+                    src_server_incidents_producer_pre_insert_server_js: {
+                        table: 'sys_module'
+                        id: '55d55ddd00ef42f0a886cfcd80036a11'
                     }
                 }
                 composite: [
@@ -328,6 +368,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'item_option_new'
+                        id: '1e5cd8eb6ad04066bc4fc86c6943b942'
+                        key: {
+                            cat_item: '21d5729ea4d54f628953d0b3508bbbd3'
+                            variable_set: 'NULL'
+                            name: 'device'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '1ee2a50e2a4a413b933a1327a8641d75'
                         key: {
@@ -383,6 +432,14 @@ declare global {
                         key: {
                             model: 'dcd572baea5f4439811a6f2c2d2051f3'
                             element: '__action_status__'
+                        }
+                    },
+                    {
+                        table: 'sc_cat_item_catalog'
+                        id: '2a5cb863eeaa44f89e7eb4b8d8ee2566'
+                        key: {
+                            sc_cat_item: '21d5729ea4d54f628953d0b3508bbbd3'
+                            sc_catalog: 'b5f03fcbebb34b9c9de7c6b765e79456'
                         }
                     },
                     {
@@ -876,6 +933,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'item_option_new'
+                        id: '75051e9fb2244c92aa8b2f959d781c9c'
+                        key: {
+                            cat_item: '21d5729ea4d54f628953d0b3508bbbd3'
+                            variable_set: 'NULL'
+                            name: 'patient_affected'
+                        }
+                    },
+                    {
                         table: 'sys_choice_set'
                         id: '7581137d426749d380438d2cef9cf1fe'
                         key: {
@@ -1010,6 +1076,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sc_cat_item_category'
+                        id: '82d561a5e1fd44fc9ae10cbb15e1eba4'
+                        key: {
+                            sc_cat_item: '21d5729ea4d54f628953d0b3508bbbd3'
+                            sc_category: '7c171c2d78fd426291966e89e5e4ecd7'
+                        }
+                    },
+                    {
                         table: 'sys_ui_list_element'
                         id: '82f86172f9754389b081217069ef477e'
                         key: {
@@ -1137,6 +1211,15 @@ declare global {
                         id: '9d5317143c2a4e56a5c79385bf1432f8'
                         key: {
                             name: 'x_2325281_hcnis.manager'
+                        }
+                    },
+                    {
+                        table: 'item_option_new'
+                        id: '9ec1cb472b96406994452fc7a312fe1a'
+                        key: {
+                            cat_item: '21d5729ea4d54f628953d0b3508bbbd3'
+                            variable_set: 'NULL'
+                            name: 'cyber_suspected'
                         }
                     },
                     {
@@ -1598,6 +1681,15 @@ declare global {
                         key: {
                             model: '99d338824b00481291302303b408fba9'
                             element: 'quantity'
+                        }
+                    },
+                    {
+                        table: 'item_option_new'
+                        id: 'e0dadc377cef4993ae349dcdcd9c7cbf'
+                        key: {
+                            cat_item: '21d5729ea4d54f628953d0b3508bbbd3'
+                            variable_set: 'NULL'
+                            name: 'what_happened'
                         }
                     },
                     {

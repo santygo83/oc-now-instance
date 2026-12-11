@@ -1,0 +1,40 @@
+# EPIC 20 STORY 006 — Failed device incidents with NIS2 reporting dates. Source of truth; the instance mirrors this file.
+# Fluent delivery: no update set. App version + Git tag (AGENTS.md EPIC 20 delivery lane).
+version: "0.6.0"
+git_tag: "hcnis-0.6.0"
+
+source:
+  - fluent/hcnis/src/fluent/EPIC_20_STORY006_incidents.now.ts
+  - fluent/hcnis/src/server/HcnisIncidentService.server.js
+  - fluent/hcnis/src/server/incidents/
+
+record_producer:
+  name: "Report a failed medical device"
+  table: incident
+  variables:
+    - { name: device,          type: reference cmdb_ci_hardware (medical only), mandatory: true, map_to: cmdb_ci }
+    - { name: what_happened,   type: single line, mandatory: true, map_to: short_description }
+    - { name: patient_affected, type: yes/no, default: no }
+    - { name: cyber_suspected,  type: yes/no, default: no }
+
+business_rules:
+  - "Prioritise critical device incidents (before, insert/update, filter cmdb_ci.category=Medical device)"
+  - "Track device status and report critical incidents (after, insert/update, filter cmdb_ci.category=Medical device)"
+
+script_include: HcnisIncidentService
+event: x_2325281_hcnis.critical_incident
+notification: "HCNIS critical device incident"
+group: "HCNIS Security (hcnis-security@example.com, demo data, no members)"
+
+behaviour:
+  priority: "critical device: impact 2 / urgency 1 (P2); patient affected via the form: impact 1 / urgency 1 (P1); never lowered"
+  device_status: "Non-Operational while an incident is open; Operational again on resolve/close/cancel if no other open incident"
+  nis2_note: "UTC from opened time: early warning +24h, incident notification +72h, final report one month after notification; critical only"
+
+known_limits:
+  - "the app records the dates only; no submission/approval tracking (see EPIC 14 STORY 006 for the fuller version)"
+  - "cross-scope privileges are granted by the platform at run time and are not in source"
+
+rollback:
+  strategy: "Roll forward: remove EPIC_20_STORY006_incidents.now.ts and src/server/incidents/, install a new version."
+  note: "The demo group may stay and would be removed by hand. tag hcnis-0.5.0 holds the previous source."

@@ -1,0 +1,1 @@
+new HcnisIncidentService().handleAfter(current);
