@@ -528,8 +528,8 @@ Worth adding to the skill once the first ten are proven: form layout and section
 | Transform map / field map | `sys_transform_map`, `sys_transform_entry` | ✅ Yes | Good agent task, tedious by hand |
 | Scheduled job | `sysauto_script` | ✅ Yes | Force `active=false` on creation; a human turns it on |
 | ACL | `sys_security_acl` | ⚠️ Propose only | Requires elevated `security_admin`; agent produces the artifact, human applies |
-| Flow / subflow | `sys_hub_flow` | ❌ No | Snapshot-based storage; not safely API-authorable. Build in Flow Designer. |
-| UI Builder pages | `sys_ux_*` | ❌ No | Same reason. |
+| Flow / subflow | `sys_hub_flow` | ✅ Yes | Authored through the Flow Designer processflow API (the `flow` story kind); `sys_hub_flow` is allowlisted. |
+| UI Builder page / workspace | `sys_ux_*` | ✅ Yes | Snapshot-based; author via the CI/CD app-repo API, or add the target `sys_ux_*` tables to the allowlist first. |
 
 ---
 
@@ -597,7 +597,7 @@ For a configuration-heavy ITSM implementation most work is global-scope, so opti
 | Hallucinated table or field names | **High** | `CLAUDE.md` rule: verify against `sys_dictionary` before writing. Instance Scan catches the rest |
 | Change escapes update set tracking | Medium | Pre-write assertion that a set is pinned; day-one smoke test; data changes additionally logged by sys_id |
 | Client security team rejects `admin` integration user | Medium | Lead with the compensating controls in §4.2; offer sub-prod-only scope and time-boxed credentials |
-| Over-automation of judgement work | Medium | Keep Flow Designer, UI Builder and ACLs out of scope. The framework is for the repetitive 70%, not the architectural 30% |
+| Over-automation of judgement work. The framework is for the repetitive 70%, not the architectural 30% |
 | Agent-written code passes scan but is wrong | Medium | `sn-reviewer` read-only subagent + mandatory ATF for anything touching a business process |
 | Credential leakage into a transcript | Low | Secrets only as env vars; CLI never echoes tokens; `.env` git-ignored |
 

@@ -1,0 +1,33 @@
+# EPIC 20 STORY 001 — Project, application shell, roles, settings and safety wrapper
+story: EPIC_20_STORY001
+date: 2026-12-07
+instance: dev363010
+delivery: "ServiceNow Fluent (SDK 4.14.4). No update set: app version + Git tag (CLAUDE.md, EPIC 20 delivery lane)"
+version: "0.1.0"
+git_tag: hcnis-0.1.0
+app: {name: Health Device NIS2, scope: x_1785871_hcnis, sys_id: 6e8d8327428c42e3b0b9a007f311c0da, source: fluent/hcnis/}
+records:                                             # 13 metadata records, all in the app scope
+  roles: [x_1785871_hcnis.user, x_1785871_hcnis.manager, x_1785871_hcnis.admin]   # admin contains user and manager
+  properties:
+    x_1785871_hcnis.kritis.device_types: "Ventilator,Infusion pump,Patient monitor"
+    x_1785871_hcnis.reporting.early_warning_hours: 24
+    x_1785871_hcnis.reporting.notification_hours: 72
+    x_1785871_hcnis.check.review_months: 12
+    x_1785871_hcnis.notify.security_group: "HCNIS Security"   # the group is created in a later story
+  menu: Health Device NIS2
+tools:
+  wrapper: tools/dev/EPIC_20_STORY001_fluent.sh      # check | build | install --approved | info ; installs demo data
+  list: tools/dev/EPIC_20_STORY001_list.py
+  verify: tools/dev/EPIC_20_STORY001_verify.py
+proposals: proposals/EPIC_20_STORY001_acls.md        # not installed
+verified_now:
+  - "wrapper refuses a wrong instance, a production-looking name, install without --approved, --reinstall and any other command (tried before any app existed)"
+  - "AC1: 5 read-back checks pass (app and version, 3 roles, containment, 5 properties, menu)"
+  - "AC3: a second install of 0.1.0 changed nothing (13 records, same ids and change counters)"
+  - "scan point: 9 records, 0 errors, 0 warnings, 0 findings; the app has no update-set rows"
+not_verified:
+  - "the menu in the navigator (no UI clicking)"
+  - "the platform rollback entry each install records (sys_rollback_context 769d8e4d3b455b50bd73cdd643e45af6, eeed0a8d3b455b50bd73cdd643e45ae8): never run"
+rollback:
+  - "a person deletes the application Health Device NIS2 on the instance (it holds only these 13 records)"
+  - "remove fluent/hcnis/, tools/dev/EPIC_20_STORY001_*, and the 'EPIC 20 delivery lane' section of CLAUDE.md"

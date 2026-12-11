@@ -1,0 +1,50 @@
+# EPIC 20 STORY 006 — Failed device incidents with NIS2 reporting dates
+story: EPIC_20_STORY006
+date: 2026-12-08
+instance: dev363010
+delivery: "ServiceNow Fluent (SDK 4.14.4). App version + Git tag (CLAUDE.md, EPIC 20 delivery lane). One install with demo data (adds the group), then --no-demo"
+version: "0.6.0"
+git_tag: hcnis-0.6.0
+source:
+  - fluent/hcnis/src/fluent/incidents.now.ts
+  - fluent/hcnis/src/server/HcnisIncidentService.server.js
+  - fluent/hcnis/src/server/incidents/
+  - fluent/hcnis/src/server/tests/incident_service.atf.js
+records:
+  record_producer: "Report a failed medical device (incident): device (medical only), what_happened, patient_affected, cyber_suspected"
+  business_rules: [Prioritise critical device incidents (before), Track device status and report critical incidents (after)]
+  script_include: x_1785871_hcnis.HcnisIncidentService
+  event: x_1785871_hcnis.critical_incident
+  notification: HCNIS critical device incident
+  group: "HCNIS Security, e-mail hcnis-security@example.com (demo data, no members)"
+  atf: "HCNIS: device incident rules, added to the suite Health Device NIS2"
+behaviour:
+  priority: "critical device: impact 2 / urgency 1 (P2); with a patient affected via the form 1 / 1 (P1); never lowered"
+  device_status: "Operational <-> Non-Operational follows open incidents (resolved, closed, canceled = not open); other statuses untouched"
+  nis2_note: "UTC: opened +24 h, +72 h, final report one month after the notification; only critical devices; applies only if the incident is significant"
+fixed_in_this_story:
+  - "STORY 002/003 defect: the 3 menu entries had role '[object Object]' (Role objects inside Record()), so app-role users could not see them.
+    Now role names; verified on the instance."
+  - "tools/dev/EPIC_20_STORY001_verify.py read at most 200 app records; now 2000 (the app has 211)"
+findings:
+  F1: "Fluent files accept no string concatenation (TS303): the e-mail body is one string."
+  F2: "Scoped business rules on incident run although the table has 'allow configuration' = false; no flow fallback needed."
+  F3: "This instance adds two work notes to every incident ('Incident created by ...' and 'INC updated using flow designer workflow',
+    both older than this app). The NIS2 note is a separate write and overwrites neither."
+  F4: "8 more cross-scope privileges were granted at run time (18 in total). The platform captured these 8 in the pinned update set
+    EPIC_11_STORY003-20261030-portal. Do not export that set before they are moved out."
+tools: {verify: tools/dev/EPIC_20_STORY006_verify.py, results: config/EPIC_20_STORY006_test.json}
+verified_now:
+  - "25 of 25 incident checks (P1, P2, P5, ordinary incident untouched, status on open/resolve/reopen/cancel/move/delete, NIS2 dates)"
+  - "security e-mail generated to the group address (delivery not checked; example.com receives nothing)"
+  - "test incidents deleted; the 4 demo devices operational"
+  - "STORY 001-003 checks and the ATF suite (3 tests) pass; scan point 0 findings; repeat install adds and removes nothing (211 records)"
+not_verified:
+  - "the form in a browser or portal, including that the device list shows only medical devices (the filter is stored on the question;
+    the API accepts any device)"
+  - "the menu entries as a non-admin user"
+  - "STORY 004 and 005 order tests not rerun (catalog items and flow unchanged)"
+rollback:
+  - "roll forward: remove incidents.now.ts and incidentServiceTest from the suite, install a new version (not tested)"
+  - "the demo group and the cross-scope privilege records may stay and would be removed by hand"
+  - "git: tag hcnis-0.5.0 holds the previous source (it also holds the menu role defect)"

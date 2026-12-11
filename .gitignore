@@ -8,3 +8,6 @@ src/**/*.sys_id
 .snow/runs/
 __pycache__/
 *.pyc
+
+# Office lock files
+~$*

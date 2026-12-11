@@ -1,0 +1,45 @@
+# EPIC 20 STORY 002 — Compliance data model and control catalogue
+story: EPIC_20_STORY002
+date: 2026-12-07
+instance: dev363010
+delivery: "ServiceNow Fluent (SDK 4.14.4). No update set: app version + Git tag (CLAUDE.md, EPIC 20 delivery lane)"
+version: "0.2.0"
+git_tag: hcnis-0.2.0
+source: fluent/hcnis/src/fluent/compliance.now.ts
+tables:                                              # the app's only custom tables, exactly 5 fields each, no record numbers
+  x_1785871_hcnis_control:                           # display: name
+    name: {type: string, max: 100, mandatory: true}
+    nis2_reference: {type: string, max: 40, mandatory: true}
+    domain: {choices: [access, incident, supply_chain, continuity]}
+    description: {type: string, max: 1000}
+    active: {type: boolean, default: true}
+  x_1785871_hcnis_check:                             # display: control
+    control: {reference: x_1785871_hcnis_control, mandatory: true}
+    device: {reference: cmdb_ci, mandatory: true, filter: "category=Medical device"}
+    result: {choices: [not_checked, compliant, partly, non_compliant], default: not_checked}
+    next_review: {type: date}
+    notes: {type: string, max: 1000}
+layouts: "list and form for both tables (Fluent: part of the app, unlike Table API layouts)"
+menu_modules: [Controls, Compliance checks]
+catalogue:                                           # 4 rows, demo data ($meta.installMethod demo); legal references unverified
+  - "Access to the device is controlled — Art. 21(2)(i)"
+  - "Device incidents are handled and reported — Art. 21(2)(b)"
+  - "Supplier security is agreed in the contract — Art. 21(2)(d)"
+  - "A fallback exists if the device fails — Art. 21(2)(c)"
+proposals: proposals/EPIC_20_STORY002_acls.now.ts    # NOT installed: 8 access rules, 9 role links (compiles in a throwaway copy)
+tools:
+  verify: tools/dev/EPIC_20_STORY002_verify.py
+  list: "tools/dev/EPIC_20_STORY001_list.py now also lists demo data rows"
+verified_now:
+  - "AC1: both tables with exactly these fields, mandatory flags, references, filter, defaults, choices, list and form layouts, modules"
+  - "AC2: 4 controls installed; a second install changed no metadata record (51) and no demo row (4)"
+  - "AC3: build type-clean; install succeeded; STORY 001's 5 checks still pass"
+  - "scan point 0 errors, 0 warnings, 0 findings (2 tables, 2 modules); the app has no update-set rows"
+known_limits:
+  - "the control catalogue is demo data: installing without demo data leaves it empty"
+  - "until the access rules are applied, only admins see these tables (dev363010 denies by default)"
+not_verified:
+  - "the forms and lists in a browser, including that the device field offers medical devices only (none exist until STORY 003)"
+rollback:
+  - "roll forward: remove compliance.now.ts and install a new version; this DELETES both tables and their rows (only the 4 demo controls today)"
+  - "installing the 0.1.0 source does not remove them (pilot finding)"

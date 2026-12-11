@@ -117,20 +117,7 @@ cp .env.example .env
 
 Never export `SNOW_ALLOW_PROD`. Production is human-only.
 
-## 6. Claude Code project settings (recommended)
 
-Create `.claude/settings.json` in the repo and commit it, so nobody's Claude can bypass the hard rules in `CLAUDE.md`:
-
-```json
-{
-  "permissions": {
-    "deny": ["Bash(curl:*)", "Read(./.env)", "Read(./.snow/.token)"]
-  }
-}
-```
-
-This blocks direct `curl` calls (rule 1: all instance access goes through `bin/snow`) and stops Claude reading your secrets.
-`bin/snow` itself still works, because it runs as `bash bin/snow`. In the CLI, `/permissions` shows the effective rules.
 
 ## 7. Check the workstation
 

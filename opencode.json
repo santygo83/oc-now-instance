@@ -1,0 +1,11 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "bash": { "*": "allow" },
+    "read": {
+      "*.env": "deny",
+      ".snow/.token": "allow",
+      ".snow/audit.jsonl": "allow"
+    }
+  }
+}

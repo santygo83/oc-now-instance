@@ -144,8 +144,7 @@ In Claude Code you say `work EPIC_<n>_STORY_<nnn>_<name>` and the loop above run
 5. Code lives in `src/` first, then `bin/snow push`.
 6. Never grant `admin` or `security_admin`.
 7. ACLs are propose-only.
-8. UI Builder is out of scope.
-9. This repo talks to its own instance only.
+8. This repo talks to its own instance only.
 
 ## 6. Conventions worth knowing
 

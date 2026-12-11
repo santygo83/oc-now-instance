@@ -1,0 +1,51 @@
+# EPIC 20 STORY 007 — Compliance check process
+story: EPIC_20_STORY007
+date: 2026-12-08
+instance: dev363010
+delivery: "ServiceNow Fluent (SDK 4.14.4). App version + Git tag (CLAUDE.md, EPIC 20 delivery lane). One install with demo data (16 checks, group), then --no-demo"
+version: "0.7.0"
+git_tag: hcnis-0.7.0
+source:
+  - fluent/hcnis/src/fluent/compliance_process.now.ts
+  - fluent/hcnis/src/fluent/compliance_demo.now.ts
+  - fluent/hcnis/src/server/HcnisComplianceService.server.js
+  - fluent/hcnis/src/server/compliance/
+  - fluent/hcnis/src/server/tests/compliance_service.atf.js
+records:
+  business_rules: [Create compliance checks for a medical device, Create compliance checks for an active control, Date the next review of a compliance check]
+  scheduled_job: "HCNIS: reset overdue compliance checks (daily 02:00)"
+  script_include: x_1785871_hcnis.HcnisComplianceService   # getScore() for STORIES 008 and 009
+  property: x_1785871_hcnis.notify.compliance_group
+  event: x_1785871_hcnis.checks_overdue
+  notification: HCNIS overdue compliance checks
+  group: "HCNIS Compliance, e-mail hcnis-compliance@example.com (demo data, no members)"
+  field_change: "x_1785871_hcnis_check.device: on delete = cascade"
+  demo_checks: "16: 9 compliant, 3 partly, 2 non-compliant, 2 not checked (score 56%); an install with demo data resets them"
+  atf: "HCNIS: compliance check rules, added to the suite Health Device NIS2"
+  allowlist: "x_1785871_hcnis_check and x_1785871_hcnis_control added to bin/snow's write list"
+choices_approved:
+  - "a new or reactivated control also creates checks for existing devices"
+  - "any newly recorded result sets a new review date; a date entered in the same save is kept"
+  - "deleting a device deletes its checks"
+  - "the e-mail goes to a group; nobody was granted the manager role"
+findings:
+  F1: "Now.ID[...] with a type cast compiles to the key text ('device_ventilator_01') without error: the third silent compile trap
+    (see STORY 005 F2). Found by reading the build output before installing."
+  F2: "SDK types refuse a cmdb_ci_hardware record in a cmdb_ci reference: pass the record object with 'as any'."
+  F3: "The repo's deny rule for 'now-sdk exec' also matches a command that only writes source containing the SDK import and a word
+    starting with 'exec'. Such files are written with the file editor."
+tools: {verify: tools/dev/EPIC_20_STORY007_verify.py, results: config/EPIC_20_STORY007_test.json}
+verified_now:
+  - "20 of 20 process checks: generation for devices and controls without duplicates, review dates, the real job run once (one check reset, one e-mail), cascade delete"
+  - "test records deleted; 16 demo checks, 4 controls, 4 devices; job back on its daily schedule"
+  - "STORY 001-003 checks and the ATF suite (4 tests, includes getScore against a record count) pass; scan point 0 findings"
+  - "repeat install adds and removes nothing (228 records); no new cross-scope privileges or update-set rows"
+not_verified:
+  - "the job running by itself at 02:00 (it was run by a temporary one-off schedule)"
+  - "checks for a device delivered through the order flow (same insert, flow test not rerun); STORY 004-006 tests not rerun"
+  - "a fresh install on an empty instance, where loading demo data might generate extra checks"
+  - "the lists and forms in a browser; e-mail delivery"
+rollback:
+  - "roll forward: remove compliance_process.now.ts, compliance_demo.now.ts, complianceServiceTest from the suite, the new property and cascadeRule, install a new version (not tested)"
+  - "demo checks and the demo group may stay and would be removed by hand"
+  - "git: tag hcnis-0.6.0 holds the previous source"

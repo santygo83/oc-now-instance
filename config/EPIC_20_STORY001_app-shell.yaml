@@ -24,7 +24,7 @@ properties:
 
 menu: "Health Device NIS2"
 
-wrapper: "tools/dev/EPIC_20_STORY001_fluent.sh"   # check | build | install --approved | info
+wrapper: "tools/dev/fluent.sh"   # check | build | install --approved | info
 
 acl_proposals: proposals/EPIC_20_STORY001_acls.md   # propose-only, not built or installed
 

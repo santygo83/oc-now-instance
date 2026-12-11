@@ -1,0 +1,71 @@
+# EPIC 20 STORY 005 — Order approval and fulfilment flow
+story: EPIC_20_STORY005
+date: 2026-12-08
+instance: dev363010
+delivery: "ServiceNow Fluent (SDK 4.14.4). App version + Git tag (CLAUDE.md, EPIC 20 delivery lane). First install with demo data (adds the group), later ones --no-demo"
+version: "0.5.0"
+git_tag: hcnis-0.5.0
+source:
+  - fluent/hcnis/src/fluent/order_flow.now.ts
+  - fluent/hcnis/src/server/HcnisOrderService.server.js
+  - fluent/hcnis/src/server/actions/
+  - fluent/hcnis/src/server/tests/order_service.atf.js
+records:
+  flow: "HCNIS machine order (service catalog trigger, runs as system), set on the 3 catalog items"
+  actions: [HCNIS check machine order, HCNIS register ordered devices]
+  script_include: x_1785871_hcnis.HcnisOrderService
+  group: "HCNIS Medical Technology (demo data, no members)"
+  atf: "HCNIS: machine order rules, added to the suite Health Device NIS2"
+process: "check quantity 1-5 and department head -> head approves -> task 'Deliver and test the machine' (flow waits) -> one cmdb_ci_hardware per unit (serial HC-<item number>-<n>) -> item closed complete"
+notifications:
+  approval_needed: "the platform's standard approval notification; nothing app-owned"
+  rejected_and_ready: "send-email steps in the flow, skipped when the requester has no e-mail address"
+findings:
+  F1: "A reference input reaches a Fluent script step as a GlideRecord, not a sys_id: String(value) is '[object GlideRecord]'. Build,
+    activation and the flow run all reported success while every order was rejected; only a real order showed it."
+  F2: "A Record object or Now.ID inside TemplateValue compiles without error to '[object Object]' or the key text. The delivery group is
+    looked up by name in the flow."
+  F3: "The platform granted 10 cross-scope privileges at run time (sc_req_item read/write, sc_task create, cmdb_ci_hardware read/create,
+    cmn_department read, sys_user_group read, 3 scriptable calls). They are not in source; decide in STORY 010 whether to declare them."
+  F4: "Unlike STORIES 001-004, update-set rows exist: flow and 2 actions in the app's Default set, the 10 privileges in the global Default set."
+  F5: "A repeat install re-activates the flow: change counters of 14 flow records rise, the set of 183 app records stays the same."
+tools: {verify: tools/dev/EPIC_20_STORY005_verify.py, results: config/EPIC_20_STORY005_test.json}
+verified_now:
+  - "17 of 17 order checks: approve and deliver (quantity 2 -> exactly 2 devices, item complete), reject (no task, no device), quantity 7 (no approval, reason on the item)"
+  - "'approval request', 'not approved' and 'ready' e-mails generated (state send-ready; delivery to a mailbox not checked)"
+  - "test requests, items, tasks and devices deleted; the 4 demo devices untouched"
+  - "STORY 001-003 checks pass; ATF suite passes (2 tests); scan point 0 findings on both script includes, the flow and both actions"
+not_verified:
+  - "AC3: the flow opened and read in Flow Designer (a person checks)"
+  - "an order placed from a browser or portal"
+  - "STORY 004 verify script not rerun: its test orders now start this flow"
+rollback:
+  - "roll forward: remove order_flow.now.ts, the 'flow:' line on the 3 items and orderServiceTest from the suite, install a new version (not tested)"
+  - "the demo group and the cross-scope privilege records may stay and would be removed by hand"
+  - "git: tag hcnis-0.4.0 holds the previous source"
+fix_0.9.1:
+  date: 2026-12-08
+  git_tag: hcnis-0.9.1
+  approved: "plan approved by the Product Owner, including removing and recreating the STORY 009 sample"
+  problems:
+    stage: "waiting and approved orders kept the platform's start value 'Request Approved'; 'request_cancelled' had no label"
+    delivery: "confirmed on a sample order: delivery task Closed Incomplete still registered the device, closed the item complete and
+      sent the 'ready' e-mail"
+  changes:
+    - "flow stages declared: Waiting for Approval, Delivery, Completed, Request Cancelled; the item's stage is also set at each step"
+    - "devices are registered only when the delivery task is Closed Complete (HcnisOrderService.isDelivered)"
+    - "otherwise: no device, item Closed Incomplete, comment on the item, 'not delivered' e-mail to the requester"
+  records: "11 added (279 in the app), one of them a privilege the platform granted at run time: read on sc_task (22 privileges in
+    total; this one captured in the global Default set)"
+  verified:
+    - "32 of 32 order checks: stage value and form label at every step; approve, reject, quantity 7, task incomplete, task skipped"
+    - "STORY 001-003 checks and ATF suite pass (6 new delivery assertions); scan point 0 findings on script include, flow, action"
+    - "repeat install adds and removes nothing"
+  note: "grouped data (the dashboard chart) names the waiting stage 'Request Approval'; the order form says 'Waiting for Approval'"
+  not_verified:
+    - "the flow in Flow Designer and the stages in a browser (a person checks)"
+    - "orders already running on the old flow keep the old behaviour; none are open now except the recreated sample, which uses the new one"
+  rollback:
+    - "platform rollback of the first 0.9.1 install: https://dev363010.service-now.com/sys_rollback_context.do?sys_id=f3138a113b05db50bd73cdd643e45a25 (not tested)"
+    - "or roll forward from tag hcnis-0.9.0 as a new version (not tested)"
+

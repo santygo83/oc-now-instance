@@ -1,0 +1,41 @@
+# EPIC 20 STORY 008 — Portal: order, report and view compliance
+story: EPIC_20_STORY008
+date: 2026-12-08
+instance: dev363010
+url: https://dev363010.service-now.com/hcnis
+delivery: "ServiceNow Fluent (SDK 4.14.4). App version + Git tag (CLAUDE.md, EPIC 20 delivery lane). Installed with --no-demo"
+version: "0.8.0"
+git_tag: hcnis-0.8.0
+source:
+  - fluent/hcnis/src/fluent/portal.now.ts
+  - fluent/hcnis/src/server/portal/
+records:
+  portal: "Health Device NIS2 (/hcnis), catalog Health Machines"
+  pages: [hcnis_home, "hcnis_compliance (manager and admin roles)"]
+  widgets: [HCNIS home, HCNIS compliance overview]
+  theme: "Health Device NIS2: out-of-box Stock Header, own footer with the disclaimer"
+  menu: "Home, Catalog, My requests, Compliance (condition: manager role); out-of-box Header Menu widget"
+  service: "HcnisComplianceService.getSummary() added (reuse in STORY 009)"
+  moved: "report form from category 'Medical machines' to the new category 'Report a problem'"
+  out_of_box_references: "Stock Header and Header Menu are referenced by sys_id in portal.now.ts; widget code holds no sys_id"
+access_limit: "The linked record lists use ACLs and the app's tables have none: only admins see rows there. A non-admin manager sees the
+  figures and empty lists until a person applies proposals/EPIC_20_STORY002_acls.now.ts (CLAUDE.md rule 7)."
+findings:
+  F1: "Menu items have no roles field: the SDK's roles setting is built into the XML and dropped by the instance without a message. A
+    script condition is used. Found by reading the installed record."
+  F2: "The portal page API leaves the 'SC Catalog Item' widget empty for any item, standard ones too: the rendered form is for a person."
+  F3: "3 more cross-scope privileges on first page load (sc_category read, sc_cat_item read, user roles), 21 in total; captured in the
+    scratch set EPIC_20_STORY008-scratch-test."
+  F4: "Older test scripts had outdated expectations (catalog items of STORY 005, business rules of STORY 006); updated."
+tools: {verify: tools/dev/EPIC_20_STORY008_verify.py, results: config/EPIC_20_STORY008_test.json}
+verified_now:
+  - "21 of 21 portal checks: pages, tiles, menu, access settings, footer, contrast, 16 compliance figures equal their linked lists"
+  - "order test 19 of 19 (including 4 compliance checks per delivered device), incident test 25 of 25; test records deleted"
+  - "STORY 001-003 checks and the ATF suite (4 tests) pass; scan point 0 findings on script includes, widgets and footer"
+  - "repeat install adds and removes nothing (256 records)"
+not_verified:
+  - "the portal in a browser: layout, mobile view, clicking an order and a report through to the end (a person checks)"
+  - "what a non-admin user sees (nobody holds an app role)"
+rollback:
+  - "roll forward: remove portal.now.ts and src/server/portal, set the report form back to the machines category, install a new version (not tested)"
+  - "git: tag hcnis-0.7.0 holds the previous source"

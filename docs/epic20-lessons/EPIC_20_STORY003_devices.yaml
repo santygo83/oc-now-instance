@@ -1,0 +1,39 @@
+# EPIC 20 STORY 003 — Medical devices in the CMDB
+story: EPIC_20_STORY003
+date: 2026-12-08
+instance: dev363010
+delivery: "ServiceNow Fluent (SDK 4.14.4). No update set: app version + Git tag (CLAUDE.md, EPIC 20 delivery lane)"
+version: "0.3.0"
+git_tag: hcnis-0.3.0
+source: [fluent/hcnis/src/fluent/devices.now.ts, fluent/hcnis/src/server/HcnisDeviceService.server.js, fluent/hcnis/src/server/tests/device_service.atf.js]
+checked_first:
+  operational_status: {1: Operational, 2: Non-Operational}
+  install_status: {1: Installed}
+  category_subcategory: "free text, no choice restriction"
+  demo_rows_in_cmdb: "Fluent demo data installs into cmdb_ci_hardware from the scoped app (no gap, no bin/snow workaround)"
+records:
+  menu_module: {title: Medical devices, table: cmdb_ci_hardware, filter: "category=Medical device"}
+  script_include: {name: HcnisDeviceService, methods: [isMedical, isCritical], rule: "subcategory listed in x_1785871_hcnis.kritis.device_types (case-insensitive); no queries"}
+  atf: {suite: Health Device NIS2, test: "HCNIS: critical medical devices (server-side script step)"}
+demo_devices:                                        # hypothetical; installed, operational; manufacturer, department, location empty
+  - "ICU Ventilator 01 — Ventilator — HC-VEN-0001 (critical)"
+  - "ICU Infusion Pump 01 — Infusion pump — HC-INF-0001 (critical)"
+  - "Radiology Ultrasound 01 — Ultrasound — HC-US-0001"
+  - "Lab Analyzer 01 — Lab analyzer — HC-LAB-0001"
+findings:
+  F1: "an install WITH demo data silently resets changed demo records (ventilator set Non-Operational -> Operational again).
+    `install --approved --no-demo` (added to the wrapper) kept the change, and the 4 devices and 4 controls stayed. Use --no-demo unless a story
+    adds or must reset demo rows. The wrapper's default still includes demo data."
+  F2: "while the ATF test ran, the platform granted 2 cross-scope privileges to the app; the ATF rollback removed them (none left). Business
+    rules running outside tests in later stories may leave such records on the instance: check and, if needed, declare them in Fluent."
+verified_now:
+  - "AC1: the menu filter returns exactly the 4 demo devices (cmdb_ci_hardware, installed, operational, unique serials)"
+  - "AC2: ATF suite passes: ventilator and infusion pump critical, ultrasound and lab analyzer not, non-medical never; changing the property changes the answer; property restored"
+  - "AC3: scan point on the script include: 0 errors, 0 warnings, 0 findings"
+  - "second install: still 4 devices, no duplicates; STORY 001 (5) and STORY 002 (15) checks pass; no update-set rows for the app"
+not_verified:
+  - "the menu entry and device records in a browser (no UI clicking)"
+known_limits:
+  - "demo CIs are written straight into the CMDB, bypassing identification and reconciliation: demo data only, never real devices"
+rollback:
+  - "roll forward: remove devices.now.ts and the two server files, install a new version; then confirm the 4 CIs are gone and delete any left"

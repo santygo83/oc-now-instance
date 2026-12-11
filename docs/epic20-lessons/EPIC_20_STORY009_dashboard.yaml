@@ -1,0 +1,49 @@
+# EPIC 20 STORY 009 — Dashboard and reports
+story: EPIC_20_STORY009
+date: 2026-12-08
+instance: dev363010
+url: https://dev363010.service-now.com/now/platform-analytics-workspace/dashboards/params/edit/false/sys-id/59838c2cddd740fa99469c34cf2f53e2
+delivery: "ServiceNow Fluent (SDK 4.14.4). App version + Git tag (CLAUDE.md, EPIC 20 delivery lane). Installed with --no-demo"
+version: "0.9.0"
+git_tag: hcnis-0.9.0
+source:
+  - fluent/hcnis/src/fluent/dashboard.now.ts
+used: "first choice, Fluent Dashboard(). The sys_report fallback was not built; it applies only if a person finds the dashboard does not render."
+records:
+  dashboard: "Health Device NIS2, one tab 'Overview', read access for the manager and admin roles, listed in Platform Analytics"
+  menu: "Health Device NIS2 > Dashboard (manager and admin)"
+  charts:
+    - "Compliance checks by result (donut): x_1785871_hcnis_check, by result"
+    - "Non-compliant checks by control (horizontal bar): result=non_compliant, by control"
+    - "Medical devices by operational status (donut): cmdb_ci_hardware category=Medical device"
+    - "Open medical device incidents by priority (bar): cmdb_ci.category=Medical device^stateNOT IN6,7,8"
+    - "Machine orders by stage (bar): sc_req_item cat_item.category.title=Medical machines"
+  count: "12 records added (dashboard 1, tab 1, canvas 1, charts 5, permissions 2, visibility 1, menu 1); 268 in the app"
+  fixed_references: "Platform Analytics experience (out of box) and the dashboard's own sys_id in the menu address; metadata only, no script"
+sample_activity:
+  state: "ON THE INSTANCE, approved by the Product Owner"
+  ids: config/EPIC_20_STORY009_sample.json
+  content: "INC0010030 (ventilator, P2), INC0010031 (lab analyzer, P5), RITM0010037 waiting for approval, RITM0010038 rejected,
+    RITM0010039 approved and awaiting delivery (approvals decided in place of the department head). Recreated for 0.9.1"
+  effects: "ICU Ventilator 01 and Lab Analyzer 01 are non-operational while their incidents are open"
+  remove: "python -I tools/dev/EPIC_20_STORY009_verify.py remove (tested); needed before the STORY 003, 005 and 006 tests"
+findings:
+  F1: "Orders by stage was misleading (waiting orders shown as approved). Fixed in 0.9.1, see config/EPIC_20_STORY005_order-flow.yaml."
+  F2: "The STORY 005 flow registered devices however the delivery task was closed. Confirmed and fixed in 0.9.1."
+  F3: "Dashboard permission entries do not accept Fluent Role objects (type error); Now.ref by role name compiles to the right sys_id."
+  F4: "componentProps is not checked by the build, so the test compares each installed chart's table, filter and grouping with the records."
+access_limit: "Not tested with a non-admin: nobody holds an app role. The app tables have no ACLs, so a manager would see empty compliance
+  charts until a person applies proposals/EPIC_20_STORY002_acls.now.ts; the other charts also need read rights on those tables."
+tools: {verify: tools/dev/EPIC_20_STORY009_verify.py, results: config/EPIC_20_STORY009_test.json}
+verified_now:
+  - "22 of 22 dashboard checks: records, settings, components, access, menu; each chart's grouped totals equal the records of its filter"
+  - "STORY 001 and 002 checks and the ATF suite pass; scan point on the dashboard 0 findings"
+  - "STORY 003 readback: 5 of 6; the failure is expected (2 devices non-operational because of the sample incidents)"
+  - "repeat install adds and removes nothing (268 records); the 2 waiting sample orders are still waiting"
+not_verified:
+  - "the dashboard in a browser: that it renders, each chart shows data and a click opens the records (a person checks)"
+  - "STORY 005-008 tests not rerun: their code is unchanged"
+rollback:
+  - "sample data: run the remove command above"
+  - "dashboard: platform rollback of the 0.9.0 install, https://dev363010.service-now.com/sys_rollback_context.do?sys_id=235bb15d3b81db50bd73cdd643e45a19 (not tested)"
+  - "or roll forward: remove dashboard.now.ts and install a new version (not tested); tag hcnis-0.8.0 holds the previous source"
