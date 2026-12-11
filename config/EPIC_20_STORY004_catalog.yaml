@@ -1,0 +1,28 @@
+# EPIC 20 STORY 004 — Service catalog for health machines. Source of truth; the instance mirrors this file.
+# Fluent delivery: no update set. App version + Git tag (AGENTS.md EPIC 20 delivery lane).
+version: "0.4.0"
+git_tag: "hcnis-0.4.0"
+
+source: fluent/hcnis/src/fluent/EPIC_20_STORY004_catalog.now.ts
+
+catalog: "Health Machines"                 # no hyphens (OOB rule restricts catalog names)
+category: "Medical machines"
+items: [Order a ventilator, Order an infusion pump, Order a patient monitor]
+
+variable_set:
+  name: "Machine order details"
+  questions:
+    - { name: department,    type: reference cmn_department, mandatory: true }
+    - { name: location,      type: reference cmn_location }
+    - { name: quantity,      type: select 1-5, mandatory: true, default: 1 }
+    - { name: needed_by,     type: date }
+    - { name: justification, type: multiline, mandatory: true }
+
+hidden_per_item:
+  machine_type: "Ventilator / Infusion pump / Patient monitor (for STORY 005)"
+
+records_created: "standard sc_request / sc_req_item"
+known_limit: "quantity 1-5 is enforced on the form only; the catalog API accepts other values (STORY 005 rejects such an order)."
+
+rollback:
+  strategy: "Roll forward: remove EPIC_20_STORY004_catalog.now.ts and install a new version (removes the catalog, category, items and questions)."

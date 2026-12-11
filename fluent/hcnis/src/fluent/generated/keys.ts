@@ -9,6 +9,14 @@ declare global {
                         table: 'sys_module'
                         id: '3f54235deff349f1bb9f3d70a0615f53'
                     }
+                    'catalog-health-machines': {
+                        table: 'sc_catalog'
+                        id: 'b5f03fcbebb34b9c9de7c6b765e79456'
+                    }
+                    'category-medical-machines': {
+                        table: 'sc_category'
+                        id: '7c171c2d78fd426291966e89e5e4ecd7'
+                    }
                     'check-review-months': {
                         table: 'sys_properties'
                         id: 'c9eebd4cce424c4c9683d6b7c7d248c9'
@@ -69,6 +77,10 @@ declare global {
                         table: 'sys_properties'
                         id: '6ffb7b1ca5564f56a4625bd4cf7c0c3a'
                     }
+                    'machine-order-details-set': {
+                        table: 'item_option_new_set'
+                        id: '873ef5c66ad84893b081f03cdad25963'
+                    }
                     'module-compliance-checks': {
                         table: 'sys_app_module'
                         id: '5f53528518fe4aac8ff875c1ecd1acdc'
@@ -84,6 +96,18 @@ declare global {
                     'notify-security-group': {
                         table: 'sys_properties'
                         id: 'beb6050a1d224a1ead93844b345420a7'
+                    }
+                    'order-a-patient-monitor': {
+                        table: 'sc_cat_item'
+                        id: 'cbf056bc017b41bbbefd1d0fe6f6b9cb'
+                    }
+                    'order-a-ventilator': {
+                        table: 'sc_cat_item'
+                        id: '1ff5477d9b4848fb98bdf9de5881d862'
+                    }
+                    'order-an-infusion-pump': {
+                        table: 'sc_cat_item'
+                        id: '798848d1aa5f4f70904e92c7bdcb3998'
                     }
                     package_json: {
                         table: 'sys_module'
@@ -134,6 +158,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'item_option_new'
+                        id: '1441991cbcd446c8b7279c3d68bddeba'
+                        key: {
+                            cat_item: 'NULL'
+                            variable_set: '873ef5c66ad84893b081f03cdad25963'
+                            name: 'quantity'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '161aa001d42344fa82fcf2a5958c29db'
                         key: {
@@ -153,6 +186,24 @@ declare global {
                             }
                             element: 'notes'
                             position: '7'
+                        }
+                    },
+                    {
+                        table: 'item_option_new'
+                        id: '169e30a462464cbab4c73fd817ce98ec'
+                        key: {
+                            cat_item: 'NULL'
+                            variable_set: '873ef5c66ad84893b081f03cdad25963'
+                            name: 'location'
+                        }
+                    },
+                    {
+                        table: 'item_option_new'
+                        id: '1ce503281a874c4aa04ec45ab2cbc339'
+                        key: {
+                            cat_item: '798848d1aa5f4f70904e92c7bdcb3998'
+                            variable_set: 'NULL'
+                            name: 'machine_type'
                         }
                     },
                     {
@@ -178,6 +229,31 @@ declare global {
                         key: {
                             name: 'x_2325281_hcnis_control'
                             element: 'nis2_reference'
+                        }
+                    },
+                    {
+                        table: 'sc_cat_item_catalog'
+                        id: '21ac24e62e94423dbb8c110803f69d11'
+                        key: {
+                            sc_cat_item: '1ff5477d9b4848fb98bdf9de5881d862'
+                            sc_catalog: 'b5f03fcbebb34b9c9de7c6b765e79456'
+                        }
+                    },
+                    {
+                        table: 'item_option_new'
+                        id: '236ae1473990481b8a2460e195bb0c2b'
+                        key: {
+                            cat_item: 'NULL'
+                            variable_set: '873ef5c66ad84893b081f03cdad25963'
+                            name: 'department'
+                        }
+                    },
+                    {
+                        table: 'sc_cat_item_catalog'
+                        id: '238f540b30a64640be554e3c6553d49b'
+                        key: {
+                            sc_cat_item: 'cbf056bc017b41bbbefd1d0fe6f6b9cb'
+                            sc_catalog: 'b5f03fcbebb34b9c9de7c6b765e79456'
                         }
                     },
                     {
@@ -332,6 +408,37 @@ declare global {
                         }
                     },
                     {
+                        table: 'io_set_item'
+                        id: '3ec397aaac92459a9509d68d806c5115'
+                        key: {
+                            sc_cat_item: '1ff5477d9b4848fb98bdf9de5881d862'
+                            variable_set: '873ef5c66ad84893b081f03cdad25963'
+                        }
+                    },
+                    {
+                        table: 'sc_cat_item_category'
+                        id: '4136182cb8914eda9562ac56699c3775'
+                        key: {
+                            sc_cat_item: '798848d1aa5f4f70904e92c7bdcb3998'
+                            sc_category: '7c171c2d78fd426291966e89e5e4ecd7'
+                        }
+                    },
+                    {
+                        table: 'question_choice'
+                        id: '49d71c3c54254da58f92e1b84f990edc'
+                        key: {
+                            question: {
+                                id: '1441991cbcd446c8b7279c3d68bddeba'
+                                key: {
+                                    cat_item: 'NULL'
+                                    variable_set: '873ef5c66ad84893b081f03cdad25963'
+                                    name: 'quantity'
+                                }
+                            }
+                            value: '1'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: '4a972238ea444c6b8dd90720aa7011db'
                         key: {
@@ -351,6 +458,14 @@ declare global {
                             }
                             element: 'description'
                             position: '3'
+                        }
+                    },
+                    {
+                        table: 'sc_cat_item_category'
+                        id: '4dadcb5c01c64d8d8389ac5d09fc6493'
+                        key: {
+                            sc_cat_item: 'cbf056bc017b41bbbefd1d0fe6f6b9cb'
+                            sc_category: '7c171c2d78fd426291966e89e5e4ecd7'
                         }
                     },
                     {
@@ -431,6 +546,21 @@ declare global {
                             name: 'x_2325281_hcnis_control'
                             element: 'description'
                             language: 'en'
+                        }
+                    },
+                    {
+                        table: 'question_choice'
+                        id: '68aca2320db644dc8296b1b519601ccb'
+                        key: {
+                            question: {
+                                id: '1441991cbcd446c8b7279c3d68bddeba'
+                                key: {
+                                    cat_item: 'NULL'
+                                    variable_set: '873ef5c66ad84893b081f03cdad25963'
+                                    name: 'quantity'
+                                }
+                            }
+                            value: '3'
                         }
                     },
                     {
@@ -554,6 +684,21 @@ declare global {
                         }
                     },
                     {
+                        table: 'question_choice'
+                        id: '7b37e2d1a09d40db8eabdf386b3aa4f8'
+                        key: {
+                            question: {
+                                id: '1441991cbcd446c8b7279c3d68bddeba'
+                                key: {
+                                    cat_item: 'NULL'
+                                    variable_set: '873ef5c66ad84893b081f03cdad25963'
+                                    name: 'quantity'
+                                }
+                            }
+                            value: '5'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '7c2ed147b4f54369b121ba4212c48e7b'
                         key: {
@@ -582,6 +727,14 @@ declare global {
                             value: 'partly'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'io_set_item'
+                        id: '80e429eeb96d4befb82fc3a203254c63'
+                        key: {
+                            sc_cat_item: 'cbf056bc017b41bbbefd1d0fe6f6b9cb'
+                            variable_set: '873ef5c66ad84893b081f03cdad25963'
                         }
                     },
                     {
@@ -635,6 +788,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'item_option_new'
+                        id: '8fb840c0220b4468832e6c36871c6766'
+                        key: {
+                            cat_item: 'NULL'
+                            variable_set: '873ef5c66ad84893b081f03cdad25963'
+                            name: 'justification'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '983e558161fa4dd3bb27903d40a7a0de'
                         key: {
@@ -681,6 +843,15 @@ declare global {
                             value: 'access'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'item_option_new'
+                        id: '9f45481bc8e3416b9684da9de9454804'
+                        key: {
+                            cat_item: 'cbf056bc017b41bbbefd1d0fe6f6b9cb'
+                            variable_set: 'NULL'
+                            name: 'machine_type'
                         }
                     },
                     {
@@ -944,6 +1115,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sc_cat_item_category'
+                        id: 'cc1a40ee392c420596cee4273fcdc43d'
+                        key: {
+                            sc_cat_item: '1ff5477d9b4848fb98bdf9de5881d862'
+                            sc_category: '7c171c2d78fd426291966e89e5e4ecd7'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: 'cda0f8699c194d45b3870f7f992a3f56'
                         key: {
@@ -1005,6 +1184,21 @@ declare global {
                         key: {
                             name: 'x_2325281_hcnis_check'
                             element: 'notes'
+                        }
+                    },
+                    {
+                        table: 'question_choice'
+                        id: 'dd910d262a994edcaf42a9af3e05880b'
+                        key: {
+                            question: {
+                                id: '1441991cbcd446c8b7279c3d68bddeba'
+                                key: {
+                                    cat_item: 'NULL'
+                                    variable_set: '873ef5c66ad84893b081f03cdad25963'
+                                    name: 'quantity'
+                                }
+                            }
+                            value: '4'
                         }
                     },
                     {
@@ -1073,11 +1267,36 @@ declare global {
                         }
                     },
                     {
+                        table: 'io_set_item'
+                        id: 'ea2f50f9043342da93a3ad6d0fb7ca0f'
+                        key: {
+                            sc_cat_item: '798848d1aa5f4f70904e92c7bdcb3998'
+                            variable_set: '873ef5c66ad84893b081f03cdad25963'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: 'ec09d2acf653413baac57fda34f2c623'
                         key: {
                             name: 'x_2325281_hcnis_control'
                             element: 'description'
+                        }
+                    },
+                    {
+                        table: 'sc_cat_item_catalog'
+                        id: 'ef72ed73fe1e4834b03eea1bd101eed4'
+                        key: {
+                            sc_cat_item: '798848d1aa5f4f70904e92c7bdcb3998'
+                            sc_catalog: 'b5f03fcbebb34b9c9de7c6b765e79456'
+                        }
+                    },
+                    {
+                        table: 'item_option_new'
+                        id: 'f3d96fcc2d92449da8aa77ef7d712da6'
+                        key: {
+                            cat_item: '1ff5477d9b4848fb98bdf9de5881d862'
+                            variable_set: 'NULL'
+                            name: 'machine_type'
                         }
                     },
                     {
@@ -1118,6 +1337,21 @@ declare global {
                         }
                     },
                     {
+                        table: 'question_choice'
+                        id: 'fb00dd256b96438c9cf52fce17c49410'
+                        key: {
+                            question: {
+                                id: '1441991cbcd446c8b7279c3d68bddeba'
+                                key: {
+                                    cat_item: 'NULL'
+                                    variable_set: '873ef5c66ad84893b081f03cdad25963'
+                                    name: 'quantity'
+                                }
+                            }
+                            value: '2'
+                        }
+                    },
+                    {
                         table: 'sys_user_role'
                         id: 'fbcf5e807f78443e8ef626caeca715c7'
                         key: {
@@ -1155,6 +1389,15 @@ declare global {
                                     sys_domain: 'global'
                                 }
                             }
+                        }
+                    },
+                    {
+                        table: 'item_option_new'
+                        id: 'ff30db4a069049fb893a6cdbe528b00b'
+                        key: {
+                            cat_item: 'NULL'
+                            variable_set: '873ef5c66ad84893b081f03cdad25963'
+                            name: 'needed_by'
                         }
                     },
                 ]
