@@ -92,6 +92,7 @@ export const orderVentilator = CatalogItem({
     active: true,
     hideQuantitySelector: true,
     omitPrice: true,
+    flow: Now.ref('sys_hub_flow', 'hcnis-machine-order-flow'),
     variableSets: [{ variableSet: machineOrderDetailsSet, order: 100 }],
     variables: {
         machine_type: SingleLineTextVariable({
@@ -112,6 +113,7 @@ export const orderInfusionPump = CatalogItem({
     active: true,
     hideQuantitySelector: true,
     omitPrice: true,
+    flow: Now.ref('sys_hub_flow', 'hcnis-machine-order-flow'),
     variableSets: [{ variableSet: machineOrderDetailsSet, order: 100 }],
     variables: {
         machine_type: SingleLineTextVariable({
@@ -132,6 +134,7 @@ export const orderPatientMonitor = CatalogItem({
     active: true,
     hideQuantitySelector: true,
     omitPrice: true,
+    flow: Now.ref('sys_hub_flow', 'hcnis-machine-order-flow'),
     variableSets: [{ variableSet: machineOrderDetailsSet, order: 100 }],
     variables: {
         machine_type: SingleLineTextVariable({

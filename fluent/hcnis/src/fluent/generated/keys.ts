@@ -5,6 +5,10 @@ declare global {
         namespace Internal {
             interface Keys extends KeysRegistry {
                 explicit: {
+                    'approve-order': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '113fc5635ebb428199512d7cff7610f8'
+                    }
                     bom_json: {
                         table: 'sys_module'
                         id: '3f54235deff349f1bb9f3d70a0615f53'
@@ -17,9 +21,21 @@ declare global {
                         table: 'sc_category'
                         id: '7c171c2d78fd426291966e89e5e4ecd7'
                     }
+                    'check-machine-order': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '4590a22bb8294b3eb332f5430210fe3f'
+                    }
                     'check-review-months': {
                         table: 'sys_properties'
                         id: 'c9eebd4cce424c4c9683d6b7c7d248c9'
+                    }
+                    'close-complete': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '43f9a3ce8d6340d4bfe96e75da531893'
+                    }
+                    'close-rejected': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '38e6ade5767a41a19cf66465eef13ca3'
                     }
                     'control-access-controlled': {
                         table: 'x_2325281_hcnis_control'
@@ -37,6 +53,10 @@ declare global {
                         table: 'x_2325281_hcnis_control'
                         id: '522c5c4bb8364359a3797e164f83b64d'
                     }
+                    'deliver-and-test': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '1ebad8f1f095474a9c4aebaaead2da1c'
+                    }
                     'device-icu-infusion-pump-01': {
                         table: 'cmdb_ci_hardware'
                         id: 'e7c3bf77f5fa4f1a9f4cd0f830742a57'
@@ -53,6 +73,34 @@ declare global {
                         table: 'cmdb_ci_hardware'
                         id: '3aa8232716004c14b78eea85b87c0561'
                     }
+                    'email-bad-quantity': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: 'b7b32e3f6ea84b9184dc8ad99e5857a7'
+                    }
+                    'email-ready': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '739b970b82834a8f9ea6d222247f5487'
+                    }
+                    'email-rejected': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: 'd2dc97d8974e4ad89b5e3a32a2e6c995'
+                    }
+                    'end-invalid-quantity': {
+                        table: 'sys_hub_flow_logic_instance_v2'
+                        id: 'eb702677fc0446d589c75dcbc3628aa5'
+                    }
+                    'group-hcnis-medical-technology': {
+                        table: 'sys_user_group'
+                        id: '21ee910aae8b45ec9f2d684e5d3a9d71'
+                    }
+                    'hcnis-check-machine-order': {
+                        table: 'sys_hub_action_type_definition'
+                        id: '99d338824b00481291302303b408fba9'
+                    }
+                    'hcnis-check-order-step': {
+                        table: 'sys_hub_step_instance'
+                        id: '62d53867bb2646949c87a5d4d887ef2f'
+                    }
                     'hcnis-critical-devices-step': {
                         table: 'sys_atf_step'
                         id: '455bf810d0c54dbf8f82611e11a3c29e'
@@ -65,6 +113,26 @@ declare global {
                         table: 'sys_script_include'
                         id: 'bdbdc242db9143e284a73c357bb717b5'
                     }
+                    'hcnis-machine-order-flow': {
+                        table: 'sys_hub_flow'
+                        id: 'a123a30dd092405ab0395033d9422f93'
+                    }
+                    'hcnis-machine-order-trigger': {
+                        table: 'sys_hub_trigger_instance_v2'
+                        id: '8088383ab779477c90f79544ff77c8d4'
+                    }
+                    'hcnis-order-service': {
+                        table: 'sys_script_include'
+                        id: '5562365a3d8243ed99ab7881c7d02365'
+                    }
+                    'hcnis-register-devices-step': {
+                        table: 'sys_hub_step_instance'
+                        id: '9bdfdbb098a24e0c9df18b26a266979a'
+                    }
+                    'hcnis-register-ordered-devices': {
+                        table: 'sys_hub_action_type_definition'
+                        id: 'dcd572baea5f4439811a6f2c2d2051f3'
+                    }
                     'hcnis-test-suite': {
                         table: 'sys_atf_test_suite'
                         id: '056af6ebecf9483f80dc0a7fe7ca236e'
@@ -73,9 +141,17 @@ declare global {
                         table: 'sys_app_application'
                         id: 'a0c050a3aec640b5a98aa390bd812a14'
                     }
+                    'invalid-quantity': {
+                        table: 'sys_hub_flow_logic_instance_v2'
+                        id: 'a7a1e656aba045cb8529e296e57c232e'
+                    }
                     'kritis-device-types': {
                         table: 'sys_properties'
                         id: '6ffb7b1ca5564f56a4625bd4cf7c0c3a'
+                    }
+                    'lookup-fulfilment-group': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '736c9f39a84d43c387e820052ce2949e'
                     }
                     'machine-order-details-set': {
                         table: 'item_option_new_set'
@@ -109,9 +185,25 @@ declare global {
                         table: 'sc_cat_item'
                         id: '798848d1aa5f4f70904e92c7bdcb3998'
                     }
+                    'order-approved': {
+                        table: 'sys_hub_flow_logic_instance_v2'
+                        id: 'e1a28d88f7a042aa911b073378ea041c'
+                    }
+                    'order-rejected': {
+                        table: 'sys_hub_flow_logic_instance_v2'
+                        id: 'a601660385b44addb595bb470b157f0d'
+                    }
                     package_json: {
                         table: 'sys_module'
                         id: '5c92eae579294ef18468c39fd4342518'
+                    }
+                    'register-devices': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '7b6d7b4431824958a80137a68d0ffaa5'
+                    }
+                    'reject-bad-quantity': {
+                        table: 'sys_hub_action_instance_v2'
+                        id: '287e8a37b6424ba090a81087c47d92e2'
                     }
                     'reporting-early-warning-hours': {
                         table: 'sys_properties'
@@ -124,6 +216,10 @@ declare global {
                     src_server_HcnisDeviceService_server_js: {
                         table: 'sys_module'
                         id: 'bcfb1cb1d5334809aba3a3ce865a3766'
+                    }
+                    src_server_HcnisOrderService_server_js: {
+                        table: 'sys_module'
+                        id: 'fc6887424b61496794817ce56ad3b1ae'
                     }
                 }
                 composite: [
@@ -155,6 +251,14 @@ declare global {
                             }
                             element: 'nis2_reference'
                             position: '1'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_action_output'
+                        id: '0ad1158c59884e82ba0155c68dba225f'
+                        key: {
+                            model: '99d338824b00481291302303b408fba9'
+                            element: 'approver'
                         }
                     },
                     {
@@ -224,6 +328,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '1ee2a50e2a4a413b933a1327a8641d75'
+                        key: {
+                            name: 'var__m_sys_hub_action_output_99d338824b00481291302303b408fba9'
+                            element: 'valid'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '20d80de2072d4f17be21ec39fe9fa63a'
                         key: {
@@ -254,6 +367,30 @@ declare global {
                         key: {
                             sc_cat_item: 'cbf056bc017b41bbbefd1d0fe6f6b9cb'
                             sc_catalog: 'b5f03fcbebb34b9c9de7c6b765e79456'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_action_input'
+                        id: '28f874a9b33a4e8681522dabca501550'
+                        key: {
+                            model: '99d338824b00481291302303b408fba9'
+                            element: 'item'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_action_output'
+                        id: '29bbd31320584d2a9941f5b2163a6110'
+                        key: {
+                            model: 'dcd572baea5f4439811a6f2c2d2051f3'
+                            element: '__action_status__'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_action_output'
+                        id: '2acbf58bb8844e48add783074a9a9cc7'
+                        key: {
+                            model: '99d338824b00481291302303b408fba9'
+                            element: 'valid'
                         }
                     },
                     {
@@ -305,6 +442,14 @@ declare global {
                             value: 'compliant'
                             language: 'en'
                             dependent_value: 'NULL'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_action_output'
+                        id: '3272ec4cb72e41a0a35aeeb6386a2f20'
+                        key: {
+                            model: 'dcd572baea5f4439811a6f2c2d2051f3'
+                            element: '__dont_treat_as_error__'
                         }
                     },
                     {
@@ -377,6 +522,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_hub_step_ext_output'
+                        id: '3788052aa53048858dcac3fa9be1e651'
+                        key: {
+                            model: '62d53867bb2646949c87a5d4d887ef2f'
+                            element: 'valid'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '3afa626bbc3348f4ba3e0f84693bbb92'
                         key: {
@@ -424,6 +577,31 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_hub_step_ext_input'
+                        id: '421f57c389814d52b57c10e7bd6574b3'
+                        key: {
+                            model: '62d53867bb2646949c87a5d4d887ef2f'
+                            element: 'item'
+                        }
+                    },
+                    {
+                        table: 'sys_element_mapping'
+                        id: '42b348b6f22f4a028b99e2b44c408252'
+                        key: {
+                            id: '99d338824b00481291302303b408fba9'
+                            table: 'var__m_sys_hub_action_output_99d338824b00481291302303b408fba9'
+                            field: 'approver'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_action_output'
+                        id: '473ab4f0f3c84da2959f344c6271fd58'
+                        key: {
+                            model: 'dcd572baea5f4439811a6f2c2d2051f3'
+                            element: 'devices'
+                        }
+                    },
+                    {
                         table: 'question_choice'
                         id: '49d71c3c54254da58f92e1b84f990edc'
                         key: {
@@ -458,6 +636,14 @@ declare global {
                             }
                             element: 'description'
                             position: '3'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_step_ext_input'
+                        id: '4c1122fcedcc46a980b3be43ffbce3f7'
+                        key: {
+                            model: '9bdfdbb098a24e0c9df18b26a266979a'
+                            element: 'item'
                         }
                     },
                     {
@@ -496,6 +682,15 @@ declare global {
                         key: {
                             name: 'x_2325281_hcnis_control'
                             element: 'domain'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '59c751f7902640d882f6000fadafd350'
+                        key: {
+                            name: 'var__m_sys_hub_action_output_dcd572baea5f4439811a6f2c2d2051f3'
+                            element: 'devices'
+                            language: 'en'
                         }
                     },
                     {
@@ -540,6 +735,23 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_hub_action_output'
+                        id: '5fe579af8e6d479c85045007c9638e07'
+                        key: {
+                            model: '99d338824b00481291302303b408fba9'
+                            element: '__action_status__'
+                        }
+                    },
+                    {
+                        table: 'sys_element_mapping'
+                        id: '6044729de872496f890437420f39c0c4'
+                        key: {
+                            id: '62d53867bb2646949c87a5d4d887ef2f'
+                            table: 'var__m_sys_hub_step_ext_input_62d53867bb2646949c87a5d4d887ef2f'
+                            field: 'item'
+                        }
+                    },
+                    {
                         table: 'sys_documentation'
                         id: '62a11ac5799e47e28f48e98c660e090e'
                         key: {
@@ -561,6 +773,32 @@ declare global {
                                 }
                             }
                             value: '3'
+                        }
+                    },
+                    {
+                        table: 'sys_element_mapping'
+                        id: '69e4be1a4d4a496e9c22f8e0484b5082'
+                        key: {
+                            id: '9bdfdbb098a24e0c9df18b26a266979a'
+                            table: 'var__m_sys_hub_step_ext_input_9bdfdbb098a24e0c9df18b26a266979a'
+                            field: 'item'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '6ddee12f29da45378ba0a3471de2480c'
+                        key: {
+                            name: 'var__m_sys_hub_action_output_dcd572baea5f4439811a6f2c2d2051f3'
+                            element: '__action_status__'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_action_output'
+                        id: '6e193ed983de41b18670e5156288e927'
+                        key: {
+                            model: '99d338824b00481291302303b408fba9'
+                            element: '__dont_treat_as_error__'
                         }
                     },
                     {
@@ -591,6 +829,23 @@ declare global {
                             }
                             element: 'domain'
                             position: '2'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_step_ext_output'
+                        id: '6ef068b1e0f249aab00990543cae62ed'
+                        key: {
+                            model: '62d53867bb2646949c87a5d4d887ef2f'
+                            element: 'reason'
+                        }
+                    },
+                    {
+                        table: 'sys_element_mapping'
+                        id: '6f2a88ca18354509b7e6baf5a781c32c'
+                        key: {
+                            id: '99d338824b00481291302303b408fba9'
+                            table: 'var__m_sys_hub_action_output_99d338824b00481291302303b408fba9'
+                            field: 'reason'
                         }
                     },
                     {
@@ -626,6 +881,15 @@ declare global {
                         key: {
                             name: 'x_2325281_hcnis_control'
                             element: 'domain'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: '765fa80d767e4071913211b444153050'
+                        key: {
+                            name: 'var__m_sys_hub_action_output_99d338824b00481291302303b408fba9'
+                            element: 'reason'
+                            language: 'en'
                         }
                     },
                     {
@@ -738,6 +1002,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_hub_step_ext_output'
+                        id: '8226f0425e28442bbf58a57ffafda563'
+                        key: {
+                            model: '62d53867bb2646949c87a5d4d887ef2f'
+                            element: 'approver'
+                        }
+                    },
+                    {
                         table: 'sys_ui_list_element'
                         id: '82f86172f9754389b081217069ef477e'
                         key: {
@@ -770,6 +1042,14 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_variable_value'
+                        id: '871618085b05461a8f91657ee69f1252'
+                        key: {
+                            document_key: '9bdfdbb098a24e0c9df18b26a266979a'
+                            variable: '74315b04b3201300176b051a16a8dc2b'
+                        }
+                    },
+                    {
                         table: 'sys_choice'
                         id: '8d64bdc113ed491dbf64c331b438e0e4'
                         key: {
@@ -797,11 +1077,36 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: '92d44c0a2ff04d539ca4895dfc0ee0e8'
+                        key: {
+                            name: 'var__m_sys_hub_action_input_dcd572baea5f4439811a6f2c2d2051f3'
+                            element: 'item'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_dictionary'
                         id: '983e558161fa4dd3bb27903d40a7a0de'
                         key: {
                             name: 'x_2325281_hcnis_control'
                             element: 'active'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_action_input'
+                        id: '983f5ec24f41434ca111b40a2fd3efa6'
+                        key: {
+                            model: 'dcd572baea5f4439811a6f2c2d2051f3'
+                            element: 'item'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_step_ext_output'
+                        id: '99328840bd1a43c497c886edcb3fd41e'
+                        key: {
+                            model: '62d53867bb2646949c87a5d4d887ef2f'
+                            element: 'quantity'
                         }
                     },
                     {
@@ -885,6 +1190,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_documentation'
+                        id: 'a1c99dfa337f4367afb43403906b1ff5'
+                        key: {
+                            name: 'var__m_sys_hub_action_output_99d338824b00481291302303b408fba9'
+                            element: 'approver'
+                            language: 'en'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'a3abb3664df5419791feba7f133d4d2b'
                         key: {
@@ -904,6 +1218,15 @@ declare global {
                             }
                             element: 'result'
                             position: '4'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'a4cc0b2a2c584c0eb7467161394ea972'
+                        key: {
+                            name: 'var__m_sys_hub_action_output_99d338824b00481291302303b408fba9'
+                            element: 'quantity'
+                            language: 'en'
                         }
                     },
                     {
@@ -988,6 +1311,40 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: 'af50417538a64d499b2056eb3fa21864'
+                        key: {
+                            name: 'var__m_sys_hub_action_output_dcd572baea5f4439811a6f2c2d2051f3'
+                            element: '__dont_treat_as_error__'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'b08b512636e74aac9e45b842e9d9f54b'
+                        key: {
+                            name: 'var__m_sys_hub_action_output_99d338824b00481291302303b408fba9'
+                            element: '__action_status__'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_action_output'
+                        id: 'b386ad3bfc2b40c1aba06140b47ad5aa'
+                        key: {
+                            model: '99d338824b00481291302303b408fba9'
+                            element: 'reason'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: 'b497d6f831e843618ecbbb596b53ff7a'
+                        key: {
+                            document_key: '62d53867bb2646949c87a5d4d887ef2f'
+                            variable: '71aa7f6647032200b4fad7527c9a719b'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: 'b5324ef1f70d4feaaa1ff2907e83531e'
                         key: {
                             name: 'x_2325281_hcnis_check'
@@ -1028,6 +1385,14 @@ declare global {
                         key: {
                             document_key: '455bf810d0c54dbf8f82611e11a3c29e'
                             variable: '989d9e235324220002c6435723dc3484'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: 'bc4fe9fa317341478a9b549fcfda4b08'
+                        key: {
+                            document_key: '9bdfdbb098a24e0c9df18b26a266979a'
+                            variable: '71aa7f6647032200b4fad7527c9a719b'
                         }
                     },
                     {
@@ -1134,6 +1499,15 @@ declare global {
                         }
                     },
                     {
+                        table: 'sys_element_mapping'
+                        id: 'd9764469ae5d45f6be7c48e244e196ae'
+                        key: {
+                            id: 'dcd572baea5f4439811a6f2c2d2051f3'
+                            table: 'var__m_sys_hub_action_output_dcd572baea5f4439811a6f2c2d2051f3'
+                            field: 'devices'
+                        }
+                    },
+                    {
                         table: 'sys_ui_element'
                         id: 'db24381e600d47a28e617684edc9e2c0'
                         key: {
@@ -1203,10 +1577,61 @@ declare global {
                     },
                     {
                         table: 'sys_documentation'
+                        id: 'dddd9b083e88443b9294cb0908562c84'
+                        key: {
+                            name: 'var__m_sys_hub_action_output_99d338824b00481291302303b408fba9'
+                            element: '__dont_treat_as_error__'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_step_ext_output'
+                        id: 'df41942d35f34597bfc6a58bf0732a0b'
+                        key: {
+                            model: '9bdfdbb098a24e0c9df18b26a266979a'
+                            element: 'devices'
+                        }
+                    },
+                    {
+                        table: 'sys_hub_action_output'
+                        id: 'e0c9284ba41c44a1b643cfc4f0e1fefe'
+                        key: {
+                            model: '99d338824b00481291302303b408fba9'
+                            element: 'quantity'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
                         id: 'e3bef20ab6734df5bc63fdda8bfbddde'
                         key: {
                             name: 'x_2325281_hcnis_control'
                             element: 'nis2_reference'
+                            language: 'en'
+                        }
+                    },
+                    {
+                        table: 'sys_variable_value'
+                        id: 'e48a684472b848c2b8d696a94a2334c4'
+                        key: {
+                            document_key: '62d53867bb2646949c87a5d4d887ef2f'
+                            variable: '74315b04b3201300176b051a16a8dc2b'
+                        }
+                    },
+                    {
+                        table: 'sys_element_mapping'
+                        id: 'e56bc17cc04e44a99c732721ac311b14'
+                        key: {
+                            id: '99d338824b00481291302303b408fba9'
+                            table: 'var__m_sys_hub_action_output_99d338824b00481291302303b408fba9'
+                            field: 'valid'
+                        }
+                    },
+                    {
+                        table: 'sys_documentation'
+                        id: 'e79293342cda47b5868e11aa020d789a'
+                        key: {
+                            name: 'var__m_sys_hub_action_input_99d338824b00481291302303b408fba9'
+                            element: 'item'
                             language: 'en'
                         }
                     },
@@ -1288,6 +1713,15 @@ declare global {
                         key: {
                             sc_cat_item: '798848d1aa5f4f70904e92c7bdcb3998'
                             sc_catalog: 'b5f03fcbebb34b9c9de7c6b765e79456'
+                        }
+                    },
+                    {
+                        table: 'sys_element_mapping'
+                        id: 'f21f2b3d2aa34699aa83df5d22552a28'
+                        key: {
+                            id: '99d338824b00481291302303b408fba9'
+                            table: 'var__m_sys_hub_action_output_99d338824b00481291302303b408fba9'
+                            field: 'quantity'
                         }
                     },
                     {

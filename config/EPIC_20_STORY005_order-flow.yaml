@@ -1,0 +1,41 @@
+# EPIC 20 STORY 005 — Order approval and fulfilment flow. Source of truth; the instance mirrors this file.
+# Fluent delivery: no update set. App version + Git tag (AGENTS.md EPIC 20 delivery lane).
+version: "0.5.0"
+git_tag: "hcnis-0.5.0"
+
+source:
+  - fluent/hcnis/src/fluent/EPIC_20_STORY005_order_flow.now.ts
+  - fluent/hcnis/src/server/HcnisOrderService.server.js
+
+flow:
+  name: "HCNIS machine order"
+  trigger: "service catalog (background, runs as system)"
+  set_on: [Order a ventilator, Order an infusion pump, Order a patient monitor]
+
+actions:
+  - "HCNIS check machine order"        # quantity 1-5 + department head
+  - "HCNIS register ordered devices"   # one cmdb_ci_hardware per unit
+
+script_include: HcnisOrderService
+group: "HCNIS Medical Technology (demo data, no members)"
+
+process:
+  - "check quantity 1-5 and department head"
+  - "department head approves (platform approval notification)"
+  - "fulfilment task 'Deliver and test the machine' (flow waits)"
+  - "one cmdb_ci_hardware per unit (serial HC-<item number>-<n>)"
+  - "item closed complete; rejected orders closed incomplete with no CI"
+
+notifications:
+  approval_needed: "platform standard (from askForApproval)"
+  rejected: "send-email step in the flow"
+  ready: "send-email step in the flow"
+
+known_limits:
+  - "reference inputs reach the script steps as GlideRecord; HcnisOrderService handles both"
+  - "the flow and actions create update-set rows (platform behaviour); cross-scope privileges granted at run time are not in source"
+  - "a repeat install re-activates the flow"
+
+rollback:
+  strategy: "Roll forward: remove EPIC_20_STORY005_order_flow.now.ts, the flow: line on the 3 items, and install a new version."
+  note: "The demo group may stay and would be removed by hand. tag hcnis-0.4.0 holds the previous source."
